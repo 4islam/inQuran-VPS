@@ -1,5 +1,23 @@
 Review production logs and add your suggestions for the next release here.
 
+## Pending Action Items
+<!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, deploys, and checks off items here on every run. -->
+- [x] (2026-11-28) Enable automatic daily pickup of `PROMPT_SUGGESTIONS.md` pending items in the 2:00 AM daemon and resolve Production Arabic search outage & 0-result bug for `بكه` (`v8.9.5`).
+
+## Agent Log Review Recommendations (November 28, 2026 - Iteration 49 — Emergency Arabic Search & Stability Fix `v8.9.5`)
+
+- **Status: Resolved & Hardened 🟢 (Eliminated Arabic Search ONNX Memory Bloat/502s, Normalized Arabic/Urdu Orthography for `بكه` → `بِبَكَّةَ` 3:97, Automated `PROMPT_SUGGESTIONS.md` Pickup Enabled)**
+- **Root-Cause Analysis (User Report: Searching `بكه` caused transient app failure & 0 results):**
+  1. **ONNX Memory Bloat & Worker Kills (`HTTP 502`):**
+     - `Xenova/bge-large-en-v1.5` is an English-only ONNX embedding model (~500 MB RAM per worker, 5–15s cold-start freeze).
+     - Previously, **every Arabic search** (human searches like `بكه` AND `Baiduspider-render` executing JS on Arabic `/search` pages) fired `POST /api/search` → `getPipeline()`, loading ONNX into all 3 cluster workers and pushing RSS past `2200M`, triggering mid-request PM2 worker kills (`08:21:48`, `08:24:18`, `11:49:18 UTC` — `upstream prematurely closed connection` / HTTP 502).
+  2. **Zero Results on `بكه` (Strict Diacritic-Only `strip_tashkeel`):**
+     - PostgreSQL `strip_tashkeel()` only stripped harakat (`[\x064B-\x065F\x0670]`) without normalizing orthographic variants (`ة`/`ه`, `أ`/`إ`/`آ`/`ٱ`/`ا`, `ى`/`ی`/`ي`, `ک`/`ك`, `ۃ`/`ہ`/`ه`). Searching `بكه` (Heh `ه`) failed to match `بِبَكَّةَ` (Ta Marbuta `ة`) in Surah 3:97.
+- **Fixes Deployed (`v8.9.5`):**
+  - **Bypass English ONNX for Non-Latin Queries:** Updated `src/lib/server/search.ts` and `src/components/SemanticSearchResults.tsx` to skip `bge-large-en-v1.5` embedding generation and client-side `/api/search` calls whenever the query contains no Latin characters, plus added failed-promise recovery in `getPipeline()`.
+  - **Arabic & Urdu Orthographic Normalization Migration:** Deployed `20261128000000_normalize_arabic_orthography_in_search.sql` to Staging & Production Supabase and rebuilt `verses_text_uthmani_tashkeel_trgm_idx` (`REINDEX INDEX`), enabling `بكه`, `بکہ`, `مكه`, `ابراهيم`, and `الله` to match Quranic Uthmani verses instantly via the GIN trigram index.
+  - **Automated Prompt Pickup:** Upgraded the daily 2:00 AM standing daemon to automatically inspect and execute any unchecked `- [ ]` tasks under `## Pending Action Items` in this file.
+
 ## Agent Log Review Recommendations (November 28, 2026 - Iteration 48)
 
 - **Status: Flawless & 100% Error-Free 🟢 (Zero 5xx Across 163,000+ Requests Over 48h, 0-Byte Nginx Error Logs on Both Prod & Staging, Zero Worker Restarts in 35h+, 6 Days of Zero PM2 Errors)**
