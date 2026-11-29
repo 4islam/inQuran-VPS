@@ -5,8 +5,9 @@
 2. **Execution:** Before triggering any release scripts here, ensure that the application code you intend to deploy has been successfully merged into `main` and pushed to `origin/main` in the `inQuran-Astro` repository. Pushing to `dev` is insufficient for deployment.
 
 ## Mandatory Scheduled Review, Documentation & Roadmap Protocol
-1. **Automatic Pickup of Pending Action Items:**
-   - At the start of every scheduled daily 2:00 AM run, inspect `## Pending Action Items` at the top of `PROMPT_SUGGESTIONS.md`. Automatically execute any unchecked `- [ ]` user prompts/tasks, verify and deploy them, and mark them `- [x] (YYYY-MM-DD)` upon completion.
+1. **Automatic Pickup & Archival of Pending Action Items:**
+   - At the start of every scheduled daily 2:00 AM run, inspect `## Pending Action Items` at the top of `PROMPT_SUGGESTIONS.md`. Automatically execute any unchecked `- [ ]` user prompts/tasks, verify and deploy them.
+   - Immediately after execution and verification, **remove the completed item from `## Pending Action Items` in `PROMPT_SUGGESTIONS.md`** (leaving `_No pending items._` if none remain) and **archive it at the top of `PROMPT_SUGGESTIONS_ARCHIVE.md`** under a `## YYYY-MM-DD` heading with `[x]`, completion date, release version/commit, and a concise outcome summary.
 2. **Developer Documentation Synchronization:**
    - Always update `PROMPT_SUGGESTIONS.md` with detailed findings, root-cause analyses, latency benchmarks, and remediations for each iteration.
    - Ensure corresponding developer notes are logged in `inQuran-Astro/CHANGELOG.md`.

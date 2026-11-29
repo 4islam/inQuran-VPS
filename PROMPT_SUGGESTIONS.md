@@ -1,9 +1,8 @@
 Review production logs and add your suggestions for the next release here.
 
 ## Pending Action Items
-<!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, deploys, and checks off items here on every run. -->
-- [x] (2026-11-28) Create permanent Zero-Freeze & Cancellable UX skills/rules (`inquran-zero-freeze-ux`, `non-blocking-resilient-ux`, `AGENTS.md`) and harden all interactive search/AI/SSR flows with busy indicators, one-click Cancel/Stop controls, `AbortController` timeouts, and hard 6s SSR timeout guards (`v8.9.6`).
-- [x] (2026-11-28) Enable automatic daily pickup of `PROMPT_SUGGESTIONS.md` pending items in the 2:00 AM daemon and resolve Production Arabic search outage & 0-result bug for `بكه` (`v8.9.5`).
+<!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
+_No pending items._
 
 ## Agent Log Review Recommendations (November 28, 2026 - Iteration 49 — Emergency Arabic Search & Stability Fix `v8.9.5`)
 
