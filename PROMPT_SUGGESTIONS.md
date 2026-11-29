@@ -4,6 +4,25 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Agent Log Review Recommendations (November 29, 2026 - Iteration 50 — `SearchHome` Infinite Fetch Loop Fix `v8.9.7`)
+
+- **Status: Hardened & Optimized 🟢 (Zero 5xx Today, Eliminated Infinite `/supabase/rest/v1/resources` Browser Loop on `/search`, Verified `بكه` → `بِبَكَّةَ` 3:97, Upgraded Cron Daemon Auto-Pickup)**
+- **Operational Telemetry & Findings:**
+  - **100% Zero-5xx Production Run Since `v8.9.5`/`v8.9.6` Deployment (`02:34 UTC`):**
+    - Current `access.log`: **38,460 HTTP 200 OK**, **14,898 HTTP 301**, **1,552 HTTP 302**, **298 HTTP 429** (`Lightpanda/1.0` deflected at edge), **38 HTTP 404**, **29 HTTP 400**, **0 HTTP 499**, and **0 HTTP 5xx**.
+    - Production & Staging Nginx `error.log`: **0 bytes**.
+    - Verified `GET /search?q=بكه` returns **HTTP 200** with `بِبَكَّةَ` (Surah 3:97) matched directly via the orthographic normalization index.
+  - **Root-Cause Catch — Infinite React `useEffect` Fetch Storm in `SearchHome.tsx` (`v8.9.7`):**
+    - Production access logs revealed **2,755 `GET /supabase/rest/v1/resources` requests in 7 hours** (including 15+ requests/second from a single human Chrome session on `/search?q=twfan` and 18 requests in 9 seconds from `OAI-SearchBot`).
+    - Traced to `src/components/SearchHome.tsx`: default prop `initialTopics = []` created a new array reference on every render when omitted on `/search` (`<SearchHome client:load initialQuery={displayQ} showExploreWidget={false} />`), re-triggering `useEffect(..., [initialTopics])` infinitely on every `setLanguages`/`setRandomTopics` state update.
+    - Fixed by using a stable module-level `EMPTY_TOPICS` default, splitting and caching `resources` loading into a mount-only effect, guarding `topic_slugs` behind `showExploreWidget`, and adding regression unit test `src/components/SearchHome.test.tsx`.
+  - **Cron Daemon Upgraded (`task-4390`):**
+    - Replaced `task-4329` with `task-4390` (`0 2 * * *`, `isDaemon: true`) whose prompt explicitly includes automatic pickup and archival of `## Pending Action Items` from `PROMPT_SUGGESTIONS.md` to `PROMPT_SUGGESTIONS_ARCHIVE.md`.
+  - **Cluster, Host & Database Health:**
+    - Production: 3 PM2 workers online (5h uptime post-`v8.9.6` deploy: `454 MB`, `1.3 GB`, `1.3 GB`), **8.5 GB available RAM**, **104 GB free disk (29% used)**, load average `0.71`.
+    - Staging: 3 PM2 workers online (5h uptime at ~150 MB each), **0 bytes** in Nginx error log, **4.2 GB available RAM**.
+    - Supabase PostgreSQL: 21 idle connections, 1 active query, **0 ungranted locks**.
+
 ## Agent Log Review Recommendations (November 28, 2026 - Iteration 49 — Emergency Arabic Search & Stability Fix `v8.9.5`)
 
 - **Status: Resolved & Hardened 🟢 (Eliminated Arabic Search ONNX Memory Bloat/502s, Normalized Arabic/Urdu Orthography for `بكه` → `بِبَكَّةَ` 3:97, Automated `PROMPT_SUGGESTIONS.md` Pickup Enabled)**
