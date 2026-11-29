@@ -16,3 +16,5 @@
    - Regularly track roadmap milestones and record research for upcoming features in `inQuran-Astro/ROADMAP.md`.
 5. **Periodic Library Updates:**
    - Periodically inspect dependencies with `npm outdated`, update safe packages, and verify zero downtime via staging smoke tests.
+6. **Zero-Freeze & Cancellable UX Verification:**
+   - During every audit and release, verify that no endpoint, search query, or worker recycle can freeze the UI or strand a user. Enforce bounded timeouts, cancellable busy indicators (`AbortController` / `window.stop()`), and clean non-blocking degradation across both `inQuran-Astro` and Nginx/PM2 infrastructure.
