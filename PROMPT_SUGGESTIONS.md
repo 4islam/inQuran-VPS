@@ -4,6 +4,32 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Agent Log Review Recommendations (November 30, 2026 - Iteration 51)
+
+- **Status: Peak Health & 100% Error-Free 🟢 (Zero 5xx Today, 99.5% Reduction in `/supabase/rest/v1/resources` Calls After `v8.9.7`, Zero Worker Restarts in 23h at 43.9% Host RAM, 8 Consecutive Days of Zero PM2 Errors)**
+- **Operational Telemetry & Findings:**
+  - **Pending Action Items Check:**
+    - Inspected `## Pending Action Items`: `_No pending items._`
+  - **Massive Validation of `v8.9.5`–`v8.9.7` Fixes:**
+    - `/supabase/rest/v1/resources` calls dropped from **2,755 in 7h** down to **15 total** (**99.5% / 183x reduction**), confirming the `SearchHome.tsx` infinite `useEffect` loop is 100% eliminated.
+    - Production host RAM usage dropped from **~62% down to 43.9%** (**8.5 GB available headroom**!), and all 3 PM2 workers ran **23h continuously with ZERO restarts** at lean RSS footprints (`863 MB`, `1.0 GB`, `1.0 GB`) — proving that bypassing English ONNX on Arabic searches (`v8.9.5`) eliminated worker memory bloat.
+  - **100% Zero-5xx Production Run Today:**
+    - Current `access.log`: **25,020 HTTP 200 OK**, **1,602 HTTP 302**, **743 HTTP 301**, **297 HTTP 400**, **206 HTTP 429** (`Lightpanda/1.0` cleanly deflected at edge), **24 HTTP 404**, **2 HTTP 499**, and **0 HTTP 5xx**.
+    - Previous `access.log.1`: **97,103 HTTP 200 OK**, **17,184 HTTP 301**, **4,313 HTTP 302**, **1,012 HTTP 429**, with only 2 transient deployment-reload edge events (`08:07:05` / `08:07:35 UTC` during yesterday's `v8.9.7` PM2 reload).
+    - Both Production and Staging Nginx `error.log` files remain at **0 bytes**.
+    - PM2 stderr logs untouched (**0 new error bytes for 8 consecutive days** since Nov 22).
+  - **Staging & Supabase PostgreSQL Health:**
+    - Staging (`159.69.12.202`): 3 PM2 workers online (**23h continuous uptime** at ~180 MB each), **0 bytes** in PM2 and Nginx error logs, **4.0 GB available RAM**.
+    - Supabase PostgreSQL: All 11/11 Docker containers healthy (**`Up 5 months`**!), 20 idle connections, 1 active query, **0 ungranted locks**.
+  - **Live Production Latency Benchmarks:**
+    - Static Favicon (`/favicon.svg`): **101ms**
+    - Chapters Index (`/chapters`): **441ms**
+    - Morphology Index (`/morphology`): **536ms**
+    - Homepage (`/`): **565ms**
+    - About Page (`/about`): **595ms**
+    - Arabic Search (`/search?q=بكه`): **HTTP 200 in 1.01s**
+    - `Lightpanda/1.0` Scraper Probe: **HTTP 429 in 249ms**
+
 ## Agent Log Review Recommendations (November 29, 2026 - Iteration 50 — `SearchHome` Infinite Fetch Loop Fix `v8.9.7`)
 
 - **Status: Hardened & Optimized 🟢 (Zero 5xx Today, Eliminated Infinite `/supabase/rest/v1/resources` Browser Loop on `/search`, Verified `بكه` → `بِبَكَّةَ` 3:97, Upgraded Cron Daemon Auto-Pickup)**
