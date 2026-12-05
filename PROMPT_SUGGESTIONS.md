@@ -4,6 +4,44 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Agent Log Review Recommendations (December 5, 2026 - Iteration 53 — Contextual Search & Search-Within-Results `v8.10.0`)
+
+- **Status: Deployed & Verified Live 🟢 (`v8.10.0` Live on Staging & Production, 6/6 Smoke Tests Passing Both Envs, SQL `topic_filter` & `ruku_filter` Migration Applied, 108/108 Unit Tests Passing, Daily 2:00 AM Daemon Restarted)**
+- **Feature & Fix Deployment (`inQuran-Astro` commit `27c3612`, Staging `20261205_160209`, Production `20261205_160305`):**
+  - **Contextual Search Across All Study Sections & Search-Within-Results Refinement:**
+    - Upgraded `HeaderSearch.tsx` into a single, distraction-free floating overlay (`z-50`) anchored to the right edge of the header (eliminating navbar collisions), with a removable `In: <context> ×` chip and dual dropdown actions (*Search/Refine in context* vs *Search across all Quran*) across Topics, Chapters, Juz, Ruku, Roots, Lemmas, Stems, Words, and active `/search` results (`count > 1`).
+    - Built shared isomorphic matcher (`src/lib/context-matcher.ts`), server context loader (`src/lib/server/context-search.ts`), `POST /api/context-search`, and `ContextualVerseExplorer.tsx` supporting SSR `?q=` and repeatable `?within=` chained refinement URLs, multi-term highlighting, and zero-freeze `AbortController` + one-click Cancel controls.
+    - Strictly scoped contextual matching to the user's selected **View Aspects** and active **Search Scopes** (`translations`, `notes`, `topics`), eliminating ghost matches from hidden `Notes_*` commentaries, unselected translations, and internal metadata (`CR_*`, `Surah_*`).
+  - **Database Migration (`20261205000000_restore_topic_and_ruku_filters.sql`):**
+    - Applied idempotently to both Staging and Production Supabase (`_migration_history` recorded + `NOTIFY pgrst, 'reload schema'`), restoring hierarchical, HTML-tag-tolerant, wildcard-safe `topic_filter` and adding `ruku_filter` to `public.search_verses` (`vector(1024)`).
+    - Fixed missing `delete paramsWithoutTopic.topic` clear-button bug in `src/pages/search.astro`.
+  - **Verification & Test Suite:**
+    - `npx astro check`: **0 errors, 0 warnings** across 291 files.
+    - Vitest (`16` test files including `context-matcher.test.ts`, `context-search.test.ts`, `api/context-search.test.ts`, `ContextualVerseExplorer.test.tsx`, `HeaderSearch.test.tsx`, `SemanticSearchResults.test.tsx`): **108 passed, 0 failed**.
+    - Live Production API checks verified:
+      - `POST /api/context-search` (*Angels* + `satan`): **HTTP 200** — `2 of 85 verses` (`2:35`, `17:62`).
+      - `POST /api/search` refinement (`islam` + `allah` + `deem`, Notes OFF): **HTTP 200** — `1 of 197 results` (`49:18` only, zero hidden-commentary ghost matches).
+      - `POST /api/search` SQL `topic_filter` (*Angels* + `satan`): **HTTP 200** — `2 matches` (`2:35`, `17:62`).
+- **Operational Telemetry & Findings:**
+  - **Pending Action Items Check:** Inspected `## Pending Action Items`: `_No pending items._` (today's contextual search & refinement milestone archived in `PROMPT_SUGGESTIONS_ARCHIVE.md`).
+  - **Production Access & Error Logs (`142.132.160.191`):**
+    - Current `access.log` (56,858 requests): **51,755 HTTP 200 OK**, **2,812 HTTP 302**, **1,833 HTTP 301**, **143 HTTP 404**, **133 HTTP 400**, **126 HTTP 429** (bot/scanner rate limit active), **39 HTTP 403**, **20 HTTP 499**, and **2 transient HTTP 502** (`01:18 UTC`, pre-deploy `ExaSearchBot` burst; **0 HTTP 5xx** post-deploy).
+    - Nginx `error.log` entries (`14:04 UTC`) were solely `limit_req` (`addr_req`) cleanly throttling direct-IP `.git`/CI secret probes from `85.155.14.61` — zero upstream application errors.
+    - PM2 stderr logs: **0 new errors** from `v8.10.0` (only 1 graceful 6s `[SSR Search Timeout]` notice on Dec 4 confirming zero-freeze SSR timeout protection).
+  - **Cluster, Host & Database Health:**
+    - Production (`142.132.160.191`): 3 PM2 workers online post-reload (`174 MB`, `176 MB`, `1,069 MB`), **10 GiB available RAM** (15 GiB total), **103 GB free disk (29% used)**, load average `1.43`, **11/11 Supabase containers healthy** (`19 idle`, `1 active`, `0 ungranted locks`).
+    - Staging (`159.69.12.202`): 3 PM2 workers online (`97 MB`, `97 MB`, `127 MB`), **4.3 GiB available RAM**, **6/6 smoke tests passed**.
+  - **Live External Latency Benchmarks (`https://inquran.com`):**
+    - Homepage (`/`): **189ms**
+    - Morphology Index (`/morphology`): **191ms**
+    - Chapters Index (`/chapters`): **191ms**
+    - Static Favicon (`/favicon.svg`): **249ms**
+    - About Page (`/about`): **257ms**
+    - Contextual Topic Search (`/topic/angels-malaikah?aspects=English,ArabicNoor&q=satan`): **313ms**
+    - Arabic Search SSR (`/search?q=بكه`): **843ms**
+    - Chained Search Refinement (`/search?q=islam&within=allah&within=deem&scope=translations,topics,dictionary`): **852ms**
+- **Scheduled Automation:** Restarted the daily 2:00 AM standing cron daemon (`0 2 * * *`, `isDaemon: true`) to ingest `PROMPT_SUGGESTIONS.md` pending items, audit logs, test, and deploy to Staging & Production.
+
 ## Agent Log Review Recommendations (December 1, 2026 - Iteration 52)
 
 - **Status: Flawless & 100% Error-Free 🟢 (Zero 5xx Across 111,000+ Consecutive Requests, Zero 499 Today, 0-Byte Nginx Error Logs on Prod & Staging, 48h Worker Longevity, 9 Consecutive Days of Zero PM2 Errors)**
