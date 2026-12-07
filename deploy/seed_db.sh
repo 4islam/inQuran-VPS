@@ -51,7 +51,7 @@ run_sql() {
     docker exec supabase-db psql -U postgres -d postgres -c "$1" -q
 }
 run_sql_file() {
-    docker exec -i supabase-db psql -U postgres -d postgres -f - < "$1"
+    docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres -f - < "$1"
 }
 run_sql_scalar() {
     docker exec supabase-db psql -U postgres -d postgres -t -c "$1" | tr -d '[:space:]'
@@ -137,6 +137,7 @@ fi
 log "Fixing schema permissions..."
 run_sql "GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;"
 run_sql "GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon, authenticated;"
+run_sql "DO \$\$ BEGIN IF to_regclass('public.user_feedback') IS NOT NULL THEN REVOKE ALL ON TABLE public.user_feedback FROM anon, authenticated; END IF; END \$\$;"
 run_sql "GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;"
 run_sql "GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;"
 run_sql "GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated, service_role;"

@@ -109,11 +109,21 @@ else
     echo "No DOMAIN set — using PUBLIC_SUPABASE_URL from .env: $SUPABASE_URL"
 fi
 
-# Also read ANON_KEY from the local Supabase instance (source of truth, prevents cross-wiring)
+# Also read ANON_KEY & SERVICE_ROLE_KEY from the local Supabase instance (source of truth, prevents cross-wiring)
 ANON_KEY=""
+SERVICE_ROLE_KEY=""
 if [ -f "$SUPABASE_DOCKER_DIR/.env" ]; then
     ANON_KEY=$(grep '^ANON_KEY=' "$SUPABASE_DOCKER_DIR/.env" | cut -d= -f2)
-    echo "Loaded ANON_KEY from local Supabase instance."
+    SERVICE_ROLE_KEY=$(grep '^SERVICE_ROLE_KEY=' "$SUPABASE_DOCKER_DIR/.env" | cut -d= -f2)
+    echo "Loaded local Supabase API keys."
+fi
+# Optional persistent runtime overrides (e.g., PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY,
+# FEEDBACK_ADMIN_TOKEN, FEEDBACK_CAPTCHA_SECRET, RESEND_API_KEY, FEEDBACK_NOTIFY_EMAIL)
+if [ -f "$HOME/.inquran-app.env" ]; then
+    set -a
+    source "$HOME/.inquran-app.env"
+    set +a
+    echo "Loaded optional runtime overrides from ~/.inquran-app.env."
 fi
 
 # Build without tests for faster, safer deployments on staging/prod
@@ -131,6 +141,9 @@ export PUBLIC_SUPABASE_URL="$SUPABASE_URL"
 export SUPABASE_SSR_URL="http://127.0.0.1:8000"
 if [ -n "$ANON_KEY" ]; then
     export PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+fi
+if [ -n "$SERVICE_ROLE_KEY" ]; then
+    export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
 fi
 ASTRO_ADAPTER=node npx astro build
 

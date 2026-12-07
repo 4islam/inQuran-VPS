@@ -4,70 +4,20 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
-## Agent Log Review Recommendations (December 5, 2026 - Iteration 53 — Contextual Search & Search-Within-Results `v8.10.0`)
+## Morphology Dataset Overhaul & CAPTCHA Feedback System (December 6, 2026 — `v8.11.0`)
 
-- **Status: Deployed & Verified Live 🟢 (`v8.10.0` Live on Staging & Production, 6/6 Smoke Tests Passing Both Envs, SQL `topic_filter` & `ruku_filter` Migration Applied, 108/108 Unit Tests Passing, Daily 2:00 AM Daemon Restarted)**
-- **Feature & Fix Deployment (`inQuran-Astro` commit `27c3612`, Staging `20261205_160209`, Production `20261205_160305`):**
-  - **Contextual Search Across All Study Sections & Search-Within-Results Refinement:**
-    - Upgraded `HeaderSearch.tsx` into a single, distraction-free floating overlay (`z-50`) anchored to the right edge of the header (eliminating navbar collisions), with a removable `In: <context> ×` chip and dual dropdown actions (*Search/Refine in context* vs *Search across all Quran*) across Topics, Chapters, Juz, Ruku, Roots, Lemmas, Stems, Words, and active `/search` results (`count > 1`).
-    - Built shared isomorphic matcher (`src/lib/context-matcher.ts`), server context loader (`src/lib/server/context-search.ts`), `POST /api/context-search`, and `ContextualVerseExplorer.tsx` supporting SSR `?q=` and repeatable `?within=` chained refinement URLs, multi-term highlighting, and zero-freeze `AbortController` + one-click Cancel controls.
-    - Strictly scoped contextual matching to the user's selected **View Aspects** and active **Search Scopes** (`translations`, `notes`, `topics`), eliminating ghost matches from hidden `Notes_*` commentaries, unselected translations, and internal metadata (`CR_*`, `Surah_*`).
-  - **Database Migration (`20261205000000_restore_topic_and_ruku_filters.sql`):**
-    - Applied idempotently to both Staging and Production Supabase (`_migration_history` recorded + `NOTIFY pgrst, 'reload schema'`), restoring hierarchical, HTML-tag-tolerant, wildcard-safe `topic_filter` and adding `ruku_filter` to `public.search_verses` (`vector(1024)`).
-    - Fixed missing `delete paramsWithoutTopic.topic` clear-button bug in `src/pages/search.astro`.
-  - **Verification & Test Suite:**
-    - `npx astro check`: **0 errors, 0 warnings** across 291 files.
-    - Vitest (`16` test files including `context-matcher.test.ts`, `context-search.test.ts`, `api/context-search.test.ts`, `ContextualVerseExplorer.test.tsx`, `HeaderSearch.test.tsx`, `SemanticSearchResults.test.tsx`): **108 passed, 0 failed**.
-    - Live Production API checks verified:
-      - `POST /api/context-search` (*Angels* + `satan`): **HTTP 200** — `2 of 85 verses` (`2:35`, `17:62`).
-      - `POST /api/search` refinement (`islam` + `allah` + `deem`, Notes OFF): **HTTP 200** — `1 of 197 results` (`49:18` only, zero hidden-commentary ghost matches).
-      - `POST /api/search` SQL `topic_filter` (*Angels* + `satan`): **HTTP 200** — `2 matches` (`2:35`, `17:62`).
-- **Operational Telemetry & Findings:**
-  - **Pending Action Items Check:** Inspected `## Pending Action Items`: `_No pending items._` (today's contextual search & refinement milestone archived in `PROMPT_SUGGESTIONS_ARCHIVE.md`).
-  - **Production Access & Error Logs (`142.132.160.191`):**
-    - Current `access.log` (56,858 requests): **51,755 HTTP 200 OK**, **2,812 HTTP 302**, **1,833 HTTP 301**, **143 HTTP 404**, **133 HTTP 400**, **126 HTTP 429** (bot/scanner rate limit active), **39 HTTP 403**, **20 HTTP 499**, and **2 transient HTTP 502** (`01:18 UTC`, pre-deploy `ExaSearchBot` burst; **0 HTTP 5xx** post-deploy).
-    - Nginx `error.log` entries (`14:04 UTC`) were solely `limit_req` (`addr_req`) cleanly throttling direct-IP `.git`/CI secret probes from `85.155.14.61` — zero upstream application errors.
-    - PM2 stderr logs: **0 new errors** from `v8.10.0` (only 1 graceful 6s `[SSR Search Timeout]` notice on Dec 4 confirming zero-freeze SSR timeout protection).
-  - **Cluster, Host & Database Health:**
-    - Production (`142.132.160.191`): 3 PM2 workers online post-reload (`174 MB`, `176 MB`, `1,069 MB`), **10 GiB available RAM** (15 GiB total), **103 GB free disk (29% used)**, load average `1.43`, **11/11 Supabase containers healthy** (`19 idle`, `1 active`, `0 ungranted locks`).
-    - Staging (`159.69.12.202`): 3 PM2 workers online (`97 MB`, `97 MB`, `127 MB`), **4.3 GiB available RAM**, **6/6 smoke tests passed**.
-  - **Live External Latency Benchmarks (`https://inquran.com`):**
-    - Homepage (`/`): **189ms**
-    - Morphology Index (`/morphology`): **191ms**
-    - Chapters Index (`/chapters`): **191ms**
-    - Static Favicon (`/favicon.svg`): **249ms**
-    - About Page (`/about`): **257ms**
-    - Contextual Topic Search (`/topic/angels-malaikah?aspects=English,ArabicNoor&q=satan`): **313ms**
-    - Arabic Search SSR (`/search?q=بكه`): **843ms**
-    - Chained Search Refinement (`/search?q=islam&within=allah&within=deem&scope=translations,topics,dictionary`): **852ms**
-- **Scheduled Automation:** Restarted the daily 2:00 AM standing cron daemon (`0 2 * * *`, `isDaemon: true`) to ingest `PROMPT_SUGGESTIONS.md` pending items, audit logs, test, and deploy to Staging & Production.
-
-## Agent Log Review Recommendations (December 1, 2026 - Iteration 52)
-
-- **Status: Flawless & 100% Error-Free 🟢 (Zero 5xx Across 111,000+ Consecutive Requests, Zero 499 Today, 0-Byte Nginx Error Logs on Prod & Staging, 48h Worker Longevity, 9 Consecutive Days of Zero PM2 Errors)**
-- **Operational Telemetry & Findings:**
-  - **Pending Action Items Check:**
-    - Inspected `## Pending Action Items`: `_No pending items._` (archived items remain intact in `PROMPT_SUGGESTIONS_ARCHIVE.md`).
-  - **100% Zero-5xx Production Streak (111,198 Requests Across Current + Previous Logs):**
-    - Current `access.log` (29,620 requests): **27,507 HTTP 200 OK**, **1,204 HTTP 302**, **490 HTTP 301**, **242 HTTP 429** (`Lightpanda/1.0` deflected at edge), **115 HTTP 400**, **43 HTTP 404**, **8 HTTP 403**, **0 HTTP 499**, and **0 HTTP 5xx**.
-    - Previous `access.log.1` (81,578 requests): **72,889 HTTP 200 OK**, **3,961 HTTP 302**, **2,286 HTTP 301**, **1,621 HTTP 429**, **567 HTTP 400**, **138 HTTP 404**, **8 HTTP 499**, and **0 HTTP 5xx**.
-    - `/supabase/rest/v1/resources` requests remain minimal at **12 total** today (**99.6% reduction** from the pre-`v8.9.7` 2,755-call fetch storm).
-    - Both Production and Staging current Nginx `error.log` files are **0 bytes**.
-  - **PM2 Cluster, Host & Database Health (`v8.9.7` Live — Release `20261129_080629`):**
-    - Production (`142.132.160.191`): 3 cluster workers online — Workers 0 & 1 at **47.9h continuous uptime** (`1,689 MB` / `1,623 MB`), Worker 2 gracefully recycled 6.25h ago (`1,065 MB`) with **0 HTTP 5xx**.
-    - PM2 stderr logs untouched (**0 new error bytes for 9 consecutive days** since Nov 22).
-    - Host RAM available: **7.0 GB headroom** (15 GiB total), Disk: **104 GB free (29% used)**, load average `1.08`.
-    - Staging (`159.69.12.202`): 3 PM2 workers online at **47.9h continuous uptime** (`181–202 MB` each), **0 bytes** in Nginx error log, **4.0 GB available RAM**, **0 HTTP 5xx**.
-    - Supabase PostgreSQL: **11/11 containers healthy**, 19 idle connections, 1 active query, **0 ungranted locks**.
-  - **Live External Latency Benchmarks:**
-    - Static Favicon (`/favicon.svg`): **180ms**
-    - Topic Page (`/topic/prayer`): **344ms**
-    - Chapters Index (`/chapters`): **445ms**
-    - Morphology Index (`/morphology`): **514ms**
-    - Homepage (`/`): **627ms**
-    - About Page (`/about`): **638ms**
-    - Arabic Search SSR (`/search?q=بكه`): **HTTP 200 in 962ms**
-    - `Lightpanda/1.0` Scraper Probe: **HTTP 429 in 269ms**
+- **Trigger:** User reported `وَتَطْمَئِنُّ` (and `تَطْمَئِنُّ`) missing root/stem/lemma/meaning in Surah Ar-Ra'd `13:29`.
+- **Root Causes Identified (Local + Live Read-Only Prod/Staging `psql` Audit):**
+  1. `seed_dictionary.ts` only inserted standalone keys from `syn_ar-en*.solr`, silently dropping **2,066 rooted Uthmani words** (`2,399` occ; `2,080` incl. `U+06E2` variants; **`66` entire orphan roots**) locked inside multi-word phrases (plus `2,494` rooted Noor words / `67` orphan roots).
+  2. Case-insensitive Buckwalter Excel deduplication dropped **19 words** (`59` occ) across all 19 `H/h`, `D/d`, `S/s`, `T/t` collision pairs (`بَعْضَ`, `تَابَ`, `أُحِلَّ`, `فَعَصَىٰ`, `قَسَمْنَا`, `مُحْسِنِينَ`, etc.).
+  3. **`64 KiB` Node `readline` stream race** in `populate_lemmas.ts` (`createInterface(createReadStream)` opened before `await existingLemmas`) dropped lines `1–1,648` (`65,522` bytes = **`1,444` rooted Uthmani words**, incl. `ءَامَنُوا۟`, `ٱللَّهِ`, `ٱلْقُلُوبُ`) on both prod and staging.
+  4. Unpaginated `existingStems` cache (`1,000`-row cap) + missing `UNIQUE` constraint on `dictionary_stems` accumulated **`311,664` duplicate rows on prod (`15.5×` bloat, `71 MB`)** and **`834,059` duplicates on staging (`39.8×` bloat)**.
+  5. Appended/corrupted `syn_*_noor.solr` files from commit `a0527e7d`, missing `.eq('script','uthmani')` & 9 pause-mark blank rows (`4,578` occ) in `VerseExplore.tsx`, and multi-root lemma collisions (`عَصَا` vs `عَصَىٰ`, compound `مَا` overwrites on `كُلَّمَا`/`بَعْدَمَا`/`بِئْسَمَا`/`نِعِمَّا`, `جَوَاب`, `يُغَاثُ`).
+- **Remediations Shipped (Approved Decisions D1–D6, D7-i, D8-A, D9, D10 + Feedback System):**
+  - Added repeatable generator `scripts/build_morphology_sources.py` + `data/morphology_overrides.json` keeping `quranic-corpus-morphology-0.4.txt` verbatim (`1,656` roots, `0` orphans, `100%` stem/lemma/meaning coverage Uthmani & Noor; `98.3%` exact-substring Noor stems; `ط م ن` / `ش م ز` kept per D8-A).
+  - Added migration `20261206000000_morphology_integrity_and_feedback.sql` (stem dedupe, `UNIQUE(text, script, COALESCE(root_id, 0))` on stems & lemmas, `user_feedback` with restrictive RLS) + batched `pg`/`supabase` seeders + `REVOKE ALL ON user_feedback` guard in `deploy/seed_db.sh` + runtime `SUPABASE_SERVICE_ROLE_KEY` & optional `~/.inquran-app.env` loading in `deploy/deploy_app.sh`.
+  - Added dual-mode CAPTCHA feedback system (`GET /api/feedback/challenge`, `POST`/`GET`/`PATCH /api/feedback`, `FeedbackModal.tsx` native `<dialog>`, `scripts/list_feedback.ts`) supporting built-in HMAC SVG math puzzles out-of-the-box and automatic Cloudflare Turnstile upgrade via `~/.inquran-app.env`.
+  - Follow-up note: After running `seed_db.sh`, purge `/var/cache/nginx` so Nginx's 7-day `/supabase/` cache serves the newly seeded morphology immediately. Optional future pass: clean minor pre-existing English gloss noise in `syn_ar-en.solr` (e.g., `who disbelieve` under `ءَامَنُوا۟`) and `345` non-canonical Corpus 0.4 verb lemmas.
 
 ## Agent Log Review Recommendations (November 30, 2026 - Iteration 51)
 
@@ -539,8 +489,6 @@ _No pending items._
 - **Action Required:**
   - None. Production and staging environments are operating at peak Tier 1 performance with 10 GB available RAM, 0 bytes in Nginx error log, and sub-350ms response times.
 
-
-
 ## Agent Log Review Recommendations (November 12, 2026 - Iteration 34)
 
 - **Status: Optimized & Hardened 🟢 (Morphology 230x Query Optimization & 120+ Hours Zero PM2 Errors)**
@@ -571,8 +519,6 @@ _No pending items._
     - Staging Environment: **595ms (0.595s)**
 - **Action Required:**
   - None. Production and staging environments are operating at peak Tier 1 performance with 120+ hours zero runtime errors and dramatically reduced database load.
-
-
 
 ## Agent Log Review Recommendations (November 11, 2026 - Iteration 33)
 
@@ -615,8 +561,6 @@ _No pending items._
 - **Action Required:**
   - None. Production and staging environments are operating at peak Tier 1 performance with 100% 5xx-free availability and zero runtime errors.
 
-
-
 ## Agent Log Review Recommendations (November 10, 2026 - Iteration 32)
 
 - **Status: Resolved & Hardened 🟢 (Proactive V8 Memory Compaction & Nginx Upstream Retry Resilience)**
@@ -649,8 +593,6 @@ _No pending items._
 - **Action Required:**
   - None. All architectural hardening and upstream resilience configurations are deployed and verified live.
 
-
-
 ## Agent Log Review Recommendations (November 9, 2026 - Iteration 31)
 
 - **Status: Healthy & Resilient 🟢 (200,000+ Requests Handled, 60+ Hours Zero PM2 Errors, 99.9995% Uptime)**
@@ -682,8 +624,6 @@ _No pending items._
 - **Action Required:**
   - None. Production and staging environments are operating at peak Tier 1 performance with 99.9995% uptime and zero runtime errors.
 
-
-
 ## Agent Log Review Recommendations (November 7, 2026 - Iteration 30)
 
 - **Status: Healthy & Hardened 🟢 (100% 5xx-Free Across 49,600+ Requests & Database Timeout Resiliency)**
@@ -709,7 +649,6 @@ _No pending items._
 - **Verification:**
   - Staging (`159.69.12.202`): 3 PM2 cluster workers online, `anon` statement timeout verified at 10s, 6/6 smoke tests passed.
   - Production (`142.132.160.191`): 3 PM2 cluster workers online, `anon` statement timeout verified at 10s, 11/11 Supabase containers healthy.
-
 
 ## Agent Log Review Recommendations (November 6, 2026 - Iteration 29)
 
@@ -980,7 +919,6 @@ _No pending items._
 - **Action Required:**
   - None. System health, memory utilization, and response latency remain at peak Tier 1 standards.
 
-
 - **Status: Healthy 🟢 (28h Continuous Zero-Error Uptime)**
 - **Findings:**
   - **Zero Error Record:** PM2 `inquran-astro` has been online continuously for 27+ hours without restarts. **Zero bytes / zero errors** have been logged to `inquran-astro-error.log` for over 28 consecutive hours under sustained crawler and organic traffic.
@@ -994,7 +932,6 @@ _No pending items._
   - **Staging Environment:** Online with 28h uptime and 0 errors.
 - **Action Required:**
   - None. System health, memory utilization, and response latency remain at peak Tier 1 standards.
-
 
 - **Status: Healthy 🟢 (22h Continuous Zero-Error Uptime)**
 - **Findings:**
@@ -1010,7 +947,6 @@ _No pending items._
 - **Action Required:**
   - None. System health, memory utilization, and response latency remain at peak Tier 1 standards.
 
-
 - **Status: Healthy 🟢 (16h Continuous Zero-Error Uptime)**
 - **Findings:**
   - **Zero Error Record:** PM2 `inquran-astro` has been online continuously for 16+ hours with zero restarts. **Zero bytes / zero errors** have been logged to `inquran-astro-error.log` for over 16 consecutive hours under sustained crawler and organic traffic.
@@ -1024,7 +960,6 @@ _No pending items._
   - **Staging Environment:** Online with 16h uptime and 0 errors.
 - **Action Required:**
   - None. All database indexes, RPC materialization, and Astro SSR caching are performing at Tier 1 standards.
-
 
 - **Status: Healthy 🟢 (10h Continuous Zero-Error Uptime)**
 - **Findings:**
@@ -1040,7 +975,6 @@ _No pending items._
 - **Action Required:**
   - None. All database indexes, RPC materialization, and Astro SSR caching are performing at Tier 1 standards.
 
-
 - **Status: Healthy 🟢 (Zero Errors in Production)**
 - **Findings:**
   - **Production Stability & Error Rate:** PM2 `inquran-astro` has been online continuously for 3+ hours (since the 07:01 UTC release). **0 bytes / 0 errors** have been logged to `inquran-astro-error.log` over the last 4 hours under heavy crawler traffic.
@@ -1055,7 +989,6 @@ _No pending items._
 - **Action Required:**
   - None. Production and staging environments are operating optimally with zero statement timeouts, zero upstream gateway errors, and sub-second response times.
 
-
 - **Status: Healthy 🟢 (Deployment Complete)**
 - **Fixes Deployed:**
   - **Root Page Script Isolation & Query Cleanup:** Updated [`src/pages/root/[slug].astro`](file:///Users/nislam/Documents/Projects/inQuran-Astro/src/pages/root/%5Bslug%5D.astro) to filter stems and words strictly by `rootData.script`, preventing cross-script pollution where Uthmani searches were burdened with Noor words and vice versa. Removed an unused unassigned query on `dictionary_lemmas`.
@@ -1067,7 +1000,6 @@ _No pending items._
   - **Smoke Tests:** 6/6 passed on staging, 6/6 passed on production. PM2 process `inquran-astro` online.
   - **Live Verification:** Tested live production endpoints: `/root/s-l-m` (0.22s), `/root/علم` (0.15s), `/root/k-t-b` (0.15s), `/topic/allah` (0.99s), `/` (0.27s). Zero new errors in PM2 logs.
 
-
 - **Status: Healthy 🟢 (Deployment Complete)**
 - **Fixes Deployed:**
   - **Statement Timeout (`57014`) Eliminated:** Added GIN trigram indexes on `verses USING gin ((translations ->> 'ArabicNoor') gin_trgm_ops)` and `verses USING gin (text_uthmani gin_trgm_ops)`. Multi-ILIKE translation and text searches accelerated from sequential scan (215ms) to index scan (0.07ms, ~3,000x speedup).
@@ -1078,7 +1010,6 @@ _No pending items._
   - **Live Verification:** Tested live production endpoints: `/topic/allah` (0.43s), `/topic/muhammad` (0.07s), `/` (0.17s) — zero new errors logged in PM2 error log.
 - **Notes for Next Release:**
   - Cloudflare API Token has client IP address restrictions configured (error 9109 from external networks). Since Cloudflare DNS is already permanently routed to production (`142.132.160.191`), deploy scripts can be run with `--no-dns` or your current IP can be added to the token's allowed client IP list in Cloudflare.
-
 
 - **Status: Healthy 🟢**
 - **Findings:**
