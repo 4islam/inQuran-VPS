@@ -35,11 +35,20 @@ if [ ! -f "$SUPABASE_DOCKER_DIR/.env" ]; then
     fail "Supabase .env not found at $SUPABASE_DOCKER_DIR/.env — is Supabase running?"
 fi
 
-POSTGRES_PASS=$(grep "^POSTGRES_PASSWORD=" "$SUPABASE_DOCKER_DIR/.env" | cut -d= -f2)
-SERVICE_KEY=$(grep "^SERVICE_ROLE_KEY=" "$SUPABASE_DOCKER_DIR/.env" | cut -d= -f2)
+POSTGRES_PASS=$(grep "^POSTGRES_PASSWORD=" "$SUPABASE_DOCKER_DIR/.env" | cut -d= -f2-)
+POOLER_TENANT_ID=$(grep "^POOLER_TENANT_ID=" "$SUPABASE_DOCKER_DIR/.env" | cut -d= -f2- || true)
+SERVICE_KEY=$(grep "^SERVICE_ROLE_KEY=" "$SUPABASE_DOCKER_DIR/.env" | cut -d= -f2-)
+
+# Self-hosted Supabase routes port 5432 through Supavisor (supabase-pooler),
+# which requires a tenant-qualified username (postgres.<POOLER_TENANT_ID>).
+DB_USER="postgres"
+if [ -n "$POOLER_TENANT_ID" ]; then
+    DB_USER="postgres.${POOLER_TENANT_ID}"
+fi
+POSTGRES_PASS_ENC=$(POSTGRES_PASS="$POSTGRES_PASS" node -e "process.stdout.write(encodeURIComponent(process.env.POSTGRES_PASS || ''))" 2>/dev/null || printf '%s' "$POSTGRES_PASS")
 
 export PUBLIC_SUPABASE_URL="http://127.0.0.1:8000"
-export DATABASE_URL="postgresql://postgres:${POSTGRES_PASS}@127.0.0.1:5432/postgres"
+export DATABASE_URL="postgresql://${DB_USER}:${POSTGRES_PASS_ENC}@127.0.0.1:5432/postgres"
 export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_KEY"
 
 log "Using Supabase at $PUBLIC_SUPABASE_URL"
@@ -184,7 +193,7 @@ patch_env() {
 }
 
 patch_env "SUPABASE_SERVICE_ROLE_KEY" "$SERVICE_KEY"
-patch_env "DATABASE_URL"              "postgresql://postgres:${DB_PASS}@127.0.0.1:5432/postgres"
+patch_env "DATABASE_URL"              "postgresql://${DB_USER}:${POSTGRES_PASS_ENC}@127.0.0.1:5432/postgres"
 patch_env "PUBLIC_SUPABASE_URL"       "http://127.0.0.1:8000"
 # CRITICAL: patch the public anon key used by the frontend/client.
 # The .env checked in from dev machines may contain a stale cloud-project key
