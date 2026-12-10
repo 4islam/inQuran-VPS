@@ -4,6 +4,13 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Corpus Deviations Registry, 14 New Roots, Dark-Mode Contrast, Partytown & Deploy Automation (December 10, 2026 — `v8.12.0`)
+
+- **Live Feedback Runtime Fix (`deploy/deploy_app.sh`):** Discovered all 3 live PM2 cluster workers lacked `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_SSR_URL` after `pm2 reload --update-env` because `ecosystem.config.cjs` only declared `PORT`/`HOST`/`NODE_ENV`. Updated the generated `ecosystem.config.cjs` to dynamically read `~/supabase/docker/.env` and optional `~/.inquran-app.env` (no secret literals embedded) and reloaded both staging and production zero-downtime. User's live production test submission `[#1]` persisted cleanly (`wrong_root | Verse 13:29 — "Testing"`) and was marked `dismissed`.
+- **Automatic Edge & Nginx Cache Purge (`deploy/release.sh`):** Added non-fatal `purge_cloudflare_cache()` (`CF_PURGE_TOKEN:-$CF_TOKEN`) post-deploy (after user added `Zone → Cache Purge: Purge` for `inquran.com`, IP-allowlisted to `104.157.0.7`), automatic `/var/cache/nginx` purge after `seed_db.sh` when present, and stopped line 267 from erasing `PROMPT_SUGGESTIONS.md`.
+- **App Release (`inQuran-Astro` `v8.12.0`, Override Spec `v1.1.0`):** Added 14 approved roots (3 `D7-ii` Lane + 11 `D7-iii` Arabized Semitic PNs → `1,662` unique roots, `17,930` Uthmani / `18,234` Noor rooted words, `0` orphans/missing), published versioned `/morphology/deviations` page with per-entry feedback triggers, deferred 4 multi-root homographs to `ROADMAP.md`, removed orphaned Partytown integration (`window.gtag` properly exported), fixed Lane's Lexicon dark-mode contrast, added `10` to `Pagination.tsx` options, added undiacritized `/lemma/[slug]` `301` redirects, fixed duplicate `/about` `<title>`, and passed `reply_to` on optional Resend feedback alerts.
+- **Pending Optional User Setup:** Place `RESEND_API_KEY`, `FEEDBACK_NOTIFY_EMAIL="report@inquran.com"`, and optional `FEEDBACK_FROM_EMAIL` into `~/.inquran-app.env` on production (`chmod 600`), then run `cd ~/inquran-app && pm2 reload ecosystem.config.cjs --update-env`.
+
 ## Morphology Dataset Overhaul & CAPTCHA Feedback System (December 6, 2026 — `v8.11.0`)
 
 - **Trigger:** User reported `وَتَطْمَئِنُّ` (and `تَطْمَئِنُّ`) missing root/stem/lemma/meaning in Surah Ar-Ra'd `13:29`.

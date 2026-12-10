@@ -128,6 +128,7 @@ seed_db() {
         return 0
     fi
     ssh "$SSH_USER@$HOST" "FULL_RESEED=$FULL_RESEED GENERATE_EMBEDDINGS=$GENERATE_EMBEDDINGS bash ~/deploy/seed_db.sh"
+    ssh "$SSH_USER@$HOST" "if [ -d /var/cache/nginx ]; then sudo rm -rf /var/cache/nginx/* && sudo systemctl reload nginx && echo '  [release] ✅ Purged /var/cache/nginx'; fi" || true
     ok "DB seeded on $HOST."
 }
 
@@ -164,6 +165,26 @@ switch_cloudflare() {
     section "Switching Cloudflare DNS → $IP ($LABEL)"
     bash "$DEPLOY_DIR/switch_cloudflare.sh" "$PROD_DOMAIN" "$IP"
     ok "Cloudflare DNS updated → $IP."
+}
+
+# ---------------------------------------------------------------------------
+# Purge Cloudflare edge cache (non-fatal if token lacks scope or IP filtered)
+# Uses CF_PURGE_TOKEN when set, otherwise falls back to CF_TOKEN.
+# ---------------------------------------------------------------------------
+purge_cloudflare_cache() {
+    local PURGE_TOKEN="${CF_PURGE_TOKEN:-$CF_TOKEN}"
+    section "Purging Cloudflare Edge Cache ($PROD_DOMAIN)"
+    local RESP
+    RESP=$(curl -sS --max-time 20 -X POST \
+        "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+        -H "Authorization: Bearer $PURGE_TOKEN" \
+        -H "Content-Type: application/json" \
+        --data '{"purge_everything":true}' || echo '{"success":false}')
+    if echo "$RESP" | grep -q '"success"[[:space:]]*:[[:space:]]*true'; then
+        ok "Cloudflare edge cache purged for $PROD_DOMAIN."
+    else
+        echo "  [release] ⚠️  Cloudflare cache purge did not succeed (non-fatal — verify CF_TOKEN Cache Purge permission / IP allowlist): $RESP"
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -251,8 +272,9 @@ if [ "$SKIP_DNS" = "true" ]; then
     section "Skipping Cloudflare DNS Switch (--no-dns)"
     echo "  DNS was not switched. Production is deployed on the VPS but not public."
 else
-    # All good — flip DNS
+    # All good — flip DNS & purge edge cache so new HTML/assets & morphology serve immediately
     switch_cloudflare "$PROD_HOST" "PRODUCTION"
+    purge_cloudflare_cache
 
     # Final public health check (via Cloudflare, real URL)
     section "Final Public Health Check"
@@ -262,9 +284,6 @@ else
     HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://$PROD_DOMAIN/" || echo "000")
     if [ "$HTTP_CODE" = "200" ]; then
         ok "https://$PROD_DOMAIN/ returned HTTP 200. Production is LIVE! 🎉"
-        
-        # Reset PROMPT_SUGGESTIONS.md upon successful deployment
-        echo "Review production logs and add your suggestions for the next release here." > "$DEPLOY_DIR/../PROMPT_SUGGESTIONS.md"
     else
         fail "https://$PROD_DOMAIN/ returned HTTP $HTTP_CODE. DNS may still be propagating — check manually."
     fi

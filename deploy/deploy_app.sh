@@ -168,6 +168,31 @@ fi
 # PM2 logic
 echo "Copying PM2 configuration..."
 cp "$SCRIPT_DIR/ecosystem.config.cjs" "$RELEASE_DIR/" 2>/dev/null || cat > "$RELEASE_DIR/ecosystem.config.cjs" <<EOF
+const fs = require('fs');
+const path = require('path');
+
+function loadEnvFile(filePath) {
+    const out = {};
+    if (!fs.existsSync(filePath)) return out;
+    for (const rawLine of fs.readFileSync(filePath, 'utf8').split(/\r?\n/)) {
+        const line = rawLine.trim().replace(/^export\s+/, '');
+        if (!line || line.startsWith('#')) continue;
+        const eq = line.indexOf('=');
+        if (eq <= 0) continue;
+        const key = line.slice(0, eq).trim();
+        let val = line.slice(eq + 1).trim();
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+            val = val.slice(1, -1);
+        }
+        out[key] = val;
+    }
+    return out;
+}
+
+const homeDir = process.env.HOME || '$HOME';
+const supaEnv = loadEnvFile(path.join(homeDir, 'supabase', 'docker', '.env'));
+const appOverrides = loadEnvFile(path.join(homeDir, '.inquran-app.env'));
+
 module.exports = {
     apps: [{
         name: '$APP_NAME',
@@ -182,7 +207,11 @@ module.exports = {
         env: {
             PORT: 4321,
             HOST: '127.0.0.1',
-            NODE_ENV: 'production'
+            NODE_ENV: 'production',
+            SUPABASE_SSR_URL: 'http://127.0.0.1:8000',
+            ...(supaEnv.ANON_KEY ? { PUBLIC_SUPABASE_ANON_KEY: supaEnv.ANON_KEY } : {}),
+            ...(supaEnv.SERVICE_ROLE_KEY ? { SUPABASE_SERVICE_ROLE_KEY: supaEnv.SERVICE_ROLE_KEY } : {}),
+            ...appOverrides,
         }
     }]
 };
