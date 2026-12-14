@@ -112,6 +112,17 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 7. Exegesis API responds with commentaries, videos & cross-references
+# ---------------------------------------------------------------------------
+check "Exegesis API responds for 47:25..."
+EXEG_RESP=$(curl -s --max-time "$TIMEOUT" "http://127.0.0.1:$APP_PORT/api/exegesis?chapter=47&verse=25" || echo "")
+if echo "$EXEG_RESP" | grep -q '"commentaries"' && echo "$EXEG_RESP" | grep -q '"videos"' && echo "$EXEG_RESP" | grep -q '"crossReferences"'; then
+    ok "Exegesis API returned commentaries, videos, and cross-references."
+else
+    fail "Exegesis API check failed for 47:25. Response snippet: ${EXEG_RESP:0:200}"
+fi
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo ""

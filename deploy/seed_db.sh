@@ -216,6 +216,11 @@ npx tsx scripts/populate_lemmas.ts
 log "Populating root English text..."
 npx tsx scripts/populate_root_en.ts
 
+if [ -f "scripts/seed_exegesis.ts" ]; then
+    log "Seeding exegesis (cross-references, Tarjamatul Quran videos, classical tafsir links)..."
+    npx tsx scripts/seed_exegesis.ts
+fi
+
 # ---------------------------------------------------------------------------
 # Verification
 # ---------------------------------------------------------------------------
@@ -223,6 +228,9 @@ log "Verifying seeded data..."
 VERSE_COUNT=$(run_sql_scalar "SELECT COUNT(*) FROM verses;")
 ROOT_COUNT=$(run_sql_scalar  "SELECT COUNT(*) FROM dictionary_roots;")
 WORD_COUNT=$(run_sql_scalar  "SELECT COUNT(*) FROM dictionary_words;")
+XREF_COUNT=$(run_sql_scalar  "SELECT COUNT(*) FROM verse_cross_references;" 2>/dev/null || echo "0")
+VIDEO_COUNT=$(run_sql_scalar "SELECT COUNT(*) FROM verse_videos;" 2>/dev/null || echo "0")
+TAFSIR_LINK_COUNT=$(run_sql_scalar "SELECT COUNT(*) FROM verse_tafsir_links;" 2>/dev/null || echo "0")
 
 if [ "${VERSE_COUNT:-0}" -lt 100 ]; then
     fail "Verse count too low: ${VERSE_COUNT:-0} (expected ~6348)"
@@ -234,7 +242,7 @@ if [ "${WORD_COUNT:-0}" -lt 1000 ]; then
     fail "Word count too low: ${WORD_COUNT:-0}"
 fi
 
-ok "Seeding verified: $VERSE_COUNT verses | $WORD_COUNT words | $ROOT_COUNT roots"
+ok "Seeding verified: $VERSE_COUNT verses | $WORD_COUNT words | $ROOT_COUNT roots | $XREF_COUNT cross-refs | $VIDEO_COUNT videos | $TAFSIR_LINK_COUNT tafsir links"
 
 log "Reloading PostgREST schema cache..."
 run_sql "NOTIFY pgrst, 'reload schema';"
