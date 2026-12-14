@@ -4,6 +4,17 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Imlaei Arabic Dagger-Alef Search, Non-Latin Translation Search & Arabic Highlighting (December 14, 2026 — `v8.12.1`)
+
+- **Trigger:** User reported searching `اسلام` on `/search?q=اسلام&lang=English&...` returned `0 results found`.
+- **Root Causes Identified:**
+  1. `public.strip_tashkeel()` stripped Uthmani dagger alef (`ٰ`, `U+0670`) completely, turning `ٱلْإِسْلَٰمُ` → `الاسلم`, `إِبْرَٰهِيمَ` → `ابرهيم`, `ٱلْكِتَٰبَ` → `الكتب`, `ٱلصَّلَوٰةَ` → `الصلوة`, `ٱلْقُرْءَانُ` → `القرءان`, etc. (`2,648` unique words / `9,414` Quran occurrences affected; `اسلام`, `ابراهيم`, `القرآن`, `صلاة`, `زكاة`, `سماوات`, `شيطان`, `ملائكة` all returned `0` results).
+  2. `public.search_verses` and `public.get_search_suggestions` gated the `translations` scope behind `search_query ~ '[a-zA-Z]'`, preventing Urdu/ArabicNoor/Chinese queries from matching selected translations.
+  3. `src/lib/highlight.ts` lacked Arabic diacritic/orthography-tolerant highlighting, so matched Uthmani/Noor words were not highlighted in `VerseList.tsx`.
+- **Remediations Shipped (`inQuran-Astro` `v8.12.1`):**
+  - Added migration `20261214000000_imlaei_arabic_and_nonlatin_search.sql` introducing `public.normalize_arabic_imlaei()` (`ىٰ` → `ى`, `وٰة` → `اة`, `ٰ` → `ا`, `ءا` → `ا` + standard letter folding), GIN trigram indexes (`verses_text_uthmani_imlaei_trgm_idx`, `dictionary_words_text_imlaei_trgm_idx`), dual stripped+Imlaei matching & non-Latin translation matching in `search_verses` and `get_search_suggestions`, and deterministic `chapter_number, verse_number` tie-breaking.
+  - Added `normalizeArabicImlaei()` in `src/lib/arabic-utils.ts` and wired it into `src/lib/context-matcher.ts`, `src/lib/server/lemma-redirect.ts`, and diacritic-/dagger-alef-tolerant Arabic highlighting in `src/lib/highlight.ts`, with full unit test coverage in `highlight.test.ts`, `context-matcher.test.ts`, and `morphology-data.test.ts`.
+
 ## Corpus Deviations Registry, 14 New Roots, Dark-Mode Contrast, Partytown & Deploy Automation (December 10, 2026 — `v8.12.0`)
 
 - **Live Feedback Runtime Fix (`deploy/deploy_app.sh`):** Discovered all 3 live PM2 cluster workers lacked `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_SSR_URL` after `pm2 reload --update-env` because `ecosystem.config.cjs` only declared `PORT`/`HOST`/`NODE_ENV`. Updated the generated `ecosystem.config.cjs` to dynamically read `~/supabase/docker/.env` and optional `~/.inquran-app.env` (no secret literals embedded) and reloaded both staging and production zero-downtime. User's live production test submission `[#1]` persisted cleanly (`wrong_root | Verse 13:29 — "Testing"`) and was marked `dismissed`.
