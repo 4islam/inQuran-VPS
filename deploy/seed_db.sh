@@ -201,8 +201,13 @@ patch_env "PUBLIC_SUPABASE_URL"       "http://127.0.0.1:8000"
 patch_env "PUBLIC_SUPABASE_ANON_KEY" "$ANON_KEY"
 ok "App .env synced with local Supabase credentials."
 
-log "Seeding verses..."
-npx tsx scripts/seed.ts
+EXISTING_VERSES=$(run_sql_scalar "SELECT COUNT(*) FROM verses;" 2>/dev/null || echo "0")
+if [ "$FULL_RESEED" = "true" ] || [ "${FORCE_SEED_VERSES:-false}" = "true" ] || [ "${EXISTING_VERSES:-0}" -lt 6000 ]; then
+    log "Seeding verses..."
+    npx tsx scripts/seed.ts
+else
+    log "Verses already seeded (${EXISTING_VERSES} rows) — skipping destructive seed.ts to preserve verse embeddings."
+fi
 
 log "Seeding dictionary..."
 npx tsx scripts/seed_dictionary.ts
