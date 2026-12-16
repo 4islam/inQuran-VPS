@@ -4,6 +4,14 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Multi-Track Audio Ordering, Auto-Displayed Translations & Repeat Fix (December 16, 2026 — `v9.0.1`)
+
+- **Trigger:** User reported single-verse & range repeats not repeating reliably and requested combinable, freely reorderable recitation tracks (`Arabic`, `Urdu`, `English` — defaulting to `Arabic` first) with automatic on-screen translation display without removing existing translations.
+- **Root Causes & Fixes (`inQuran-Astro` `v9.0.1`):**
+  1. **Repeat & Range Loop State Sync (`AudioPlayer.tsx`, `audio.ts`):** Re-assigning the identical `audio.src` URL during single-verse repeat caused browsers to stall/drop playback instead of replaying cleanly, and rapid `ended` events could observe un-flushed `stateRef` values. Fixed by seeking `currentTime = 0` in place when replaying the same track URL, synchronizing `stateRef.current` updates synchronously, defaulting `Range loop` to `∞` repeats, and adding explicit `Rep X/Y`, `Range X/Y`, and active-track indicator pills.
+  2. **Combinable Ordered Audio Tracks (`AudioPlayer.tsx`, `audio.ts`):** Added checkbox toggles + `←`/`→` reordering for `ar`, `ur`, and `en` tracks (`Arabic Only` default; any order such as `Arabic → Urdu → English` or `Urdu → Arabic → English` supported) driven sequentially per verse before advancing repeats/ranges.
+  3. **Auto-Displayed & Hydrated On-Screen Translations (`src/pages/api/verse-translations.ts`, `AspectSelection.tsx`, `VerseList.tsx`):** Dispatches `inquran:ensure-aspects` when `Urdu`/`English` audio is active, appends `Urdu` / `EnglishSahih` without removing existing aspects, hydrates slimmed SSR verses via `GET /api/verse-translations`, and highlights the active spoken translation block (`audio.test.ts`, `verse-translations.test.ts`, `AudioPlayer.test.tsx`, `VerseList.test.tsx`).
+
 ## Word-by-Word Audio Recitation & Memorization Player (December 16, 2026 — `v9.0.0`)
 
 - **Trigger:** Roadmap milestone `v9.0` (Al Islam competitive parity) requesting CDN-streamed verse/Surah audio recitation, word-by-word highlighting, and Hifz memorization tools with zero VPS MP3 storage.
