@@ -4,6 +4,14 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Cross-Page Auto-Advance Audio, Dual-Script Word Sync & Urdu Word Glosses (December 16, 2026 — `v9.0.3`)
+
+- **Trigger:** User requested automatic next-page transition at the end of a page during continuous audio playback, simultaneous word-by-word highlighting on both Uthmani and Noor Majadi Arabic scripts, and Urdu word-by-word meanings on hover/tap glosses.
+- **Shipped (`inQuran-Astro` `v9.0.3`):**
+  1. **Cross-Page Audio Auto-Advance & Resume (`src/lib/audio.ts`, `AudioPlayer.tsx`, `Pagination.tsx`):** Added `buildChapterPageUrlForVerse` + `saveAudioResume`/`consumeAudioResume` (`15s` `sessionStorage` TTL) and `[data-pagination-next]` wiring so finishing the last verse rendered on any page advances cleanly to page `N+1` and resumes playback (preserving `aspects`, `bismillah`, and Hifz range settings).
+  2. **Dual-Script Word Highlighting (`VerseList.tsx`):** Added proportional spoken-word mapping for `ArabicNoor` alongside `ArabicSrc` so both scripts highlight in lockstep across all link/gloss modes.
+  3. **Bilingual EN + UR Word Gloss Hovercards (`src/pages/api/word-gloss.ts`, `WordGlossHovercard.tsx`):** Fetched Urdu WBW glosses in parallel (`24h` LRU cache, `2.5s` `AbortController`, Bismillah-aware Hafs coordinate mapping via `toStandardHafsAudioKey`) and displayed RTL Urdu meaning (`dir="rtl" lang="ur"`) below English meanings (`word-gloss.test.ts`, `audio.test.ts`, `VerseList.test.tsx`, `AudioPlayer.test.tsx`).
+
 ## Compact Minimizable & Mobile-First Audio Bar (December 16, 2026 — `v9.0.2`)
 
 - **Trigger:** User feedback on bottom audio bar footprint and persistent open panels on desktop & mobile.
