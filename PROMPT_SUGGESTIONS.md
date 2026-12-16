@@ -4,6 +4,20 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Al Islam Competitive Gap Sprint 1, Live VPS Capacity Audit & Semantic Search Blueprint (December 16, 2026 — `v8.14.0`)
+
+- **Trigger:** Competitive review comparing `inquran.com` against `new.alislam.org/library/quran` (`v1.27.11`) + `alislam.org/quran/app` (`v5.11.3`), paired with live Production and Staging VPS capacity checks.
+- **Verified Live VPS Capacity Baseline:**
+  - **Production (`142.132.160.191`):** `8 vCPU` (AMD EPYC-Rome, `5.8%` CPU), `15 GiB` RAM (`7.6 GiB` available, `0` swap), `150 GB` disk (`101 GB` free / `31%`), PostgreSQL `418 MB` total (`verses` `226 MB`), `3` PM2 workers (`1.5 GB`, `685 MB`, `1.5 GB` RSS — ~`800 MB/worker` duplicated ONNX footprint).
+  - **Staging (`159.69.12.202`, Gating Tier):** `4 vCPU` (`7.9%` CPU), `7.6 GiB` RAM (`4.2 GiB` available, `0` swap), `75 GB` disk (`37 GB` free / `49%`), `3` PM2 workers (`~140–155 MB` idle).
+- **Shipped (`inQuran-Astro` `v8.14.0`):**
+  1. **Independent Arabic & Translation Font Size Controls (`src/lib/font-size.ts`, `SettingsMenu.tsx`, `Layout.astro`, `custom.css`):** `80%–150%` steppers with live previews, zero-FOUC `<head>` initialization, and fixed print overrides preserved.
+  2. **Inline Word-Hover / Tap Gloss Popover (`GET /api/word-gloss`, `WordGlossHovercard.tsx`, `VerseList.tsx`):** Edge-cached verse word-gloss API + shared viewport-clamped hovercard with `AbortController`/Cancel/Retry, client verse cache, and Root/Lemma/Word links.
+  3. **Per-Verse Bookmarks & `/bookmarks` Manager (`src/lib/bookmarks.ts`, `BookmarksManager.tsx`, `src/pages/bookmarks.astro`):** Canonical `(chapter, verse)` bookmarking on every verse card, personal study notes, sort/filter, JSON export/import, and Header/Footer/Dashboard links.
+  4. **Search SQL Precision & Phonetic Fixes (`20261216000000_search_phonetic_topic_and_quote_fixes.sql`):** Added `firaun`/`pharaoh` phonetic expansion, apostrophe stripping on quoted phrases (`"bal"` → `Ba‘l`), multi-word topic matching (`arab idols`), whole-word `notes` boundary matching (`cross` no longer matches `across`), and an all-terms lexical boost (`call your lord`).
+- **Roadmap & Semantic Search Blueprint (`ROADMAP.md`):**
+  - Sized `v9.0` Audio for CDN streaming (`<20 MB` timestamp JSONs, `0` VPS MP3 storage) and specified `v9.0.5` (**Multilingual RRF + Cross-Encoder Semantic Search** using `multilingual-e5-small`/`base`, clean modern+commentary passages without Uthmani noise, `ms-marco-MiniLM-L-6-v2` reranker, and a **single shared `127.0.0.1:4322` inference sidecar** saving `~1.5–2 GB` Production RAM).
+
 ## SEO, Core Web Vitals, Accessibility & Bare-IP Nginx Hardening (December 15, 2026 — `v8.13.2`)
 
 - **Trigger:** Competitive SEO, Lighthouse, and domain-authority comparison against `openquran.com`.
