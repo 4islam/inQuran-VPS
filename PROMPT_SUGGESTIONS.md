@@ -4,6 +4,16 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## SEO, Core Web Vitals, Accessibility & Bare-IP Nginx Hardening (December 15, 2026 — `v8.13.2`)
+
+- **Trigger:** Competitive SEO, Lighthouse, and domain-authority comparison against `openquran.com`.
+- **Key Gaps Addressed:**
+  1. **Bare-IP Indexing Leak (`deploy/deploy_app.sh`, `deploy/setup_nginx.sh`):** Moved `default_server` into dedicated HTTP/HTTPS catch-all `server_name _` blocks returning `301 https://$DOMAIN$request_uri` so Google cannot index the raw VPS IP (`159.69.12.x`).
+  2. **Technical SEO (`SEOHead.astro`, `Layout.astro`, `[...slug].astro`, inner pages):** Added normalized `<link rel="canonical">`, `hreflang` (`x-default`, `en`), fixed `https://inquran.com//#website` double-slash JSON-LD, fixed `name="twitter:*"` tags, added `Organization` + per-page schema (`CreativeWork`, `Chapter`, `DefinedTerm`, `CollectionPage`), added `/surah/*` `301` redirects + proper `404` responses, and upgraded verse/root/topic titles and descriptions.
+  3. **Asset & SSR Payload Reduction (`fonts.css`, `public/*.png`, `src/lib/verse-payload.ts`):** Converted `ScheherazadeNew` 400/700 to `.woff2`, shrunk app icon PNGs from `235 KiB` to `<6 KB`, and added `slimVersesForSSR()` to eliminate duplicate unused-translation blobs in SSR island payloads.
+  4. **Accessibility (`SearchHome.tsx`, `EngagementDashboard.tsx`, `index.astro`):** Fixed WCAG AA contrast, heading order (`h1 -> h2`), and nested `<main>`.
+- **Follow-up / P2 Growth Track:** Documented in `inQuran-Astro/ROADMAP.md` (`Domain Authority, Backlink Moats & Off-Page Growth (P2)` — embeddable verse/root widgets, public API docs, curated study guides, Google Play TWA, and `Organization.sameAs`).
+
 ## Imlaei Arabic Dagger-Alef Search, Non-Latin Translation Search & Arabic Highlighting (December 14, 2026 — `v8.12.1`)
 
 - **Trigger:** User reported searching `اسلام` on `/search?q=اسلام&lang=English&...` returned `0 results found`.

@@ -59,15 +59,28 @@ SEC_EOF
 CACHE_DEF=""
 
 SSL_CONFIG=""
+SSL_CATCHALL=""
 if [ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
     echo "SSL Certificates found. Enabling HTTPS in config..."
     SSL_CONFIG="
     listen 443 ssl;
-    listen [::]:443 ssl ipv6only=on;
+    listen [::]:443 ssl;
     ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+"
+    SSL_CATCHALL="
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    return 301 https://$DOMAIN\$request_uri;
+}
 "
 fi
 
@@ -77,6 +90,14 @@ $CACHE_DEF
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
+    server_name _;
+    return 301 https://$DOMAIN\$request_uri;
+}
+$SSL_CATCHALL
+
+server {
+    listen 80;
+    listen [::]:80;
     server_name $DOMAIN www.$DOMAIN;
 
     # Abusive scraper mitigation

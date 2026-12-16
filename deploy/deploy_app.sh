@@ -261,6 +261,13 @@ if [ -n "${DOMAIN:-}" ] && [ ! -f "$NGINX_CONF" ]; then
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
+    server_name _;
+    return 301 https://${DOMAIN}\$request_uri;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
     server_name ${DOMAIN} www.${DOMAIN};
 
     gzip on; gzip_vary on; gzip_proxied any; gzip_comp_level 6;
