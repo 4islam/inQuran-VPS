@@ -4,6 +4,13 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Word-by-Word Audio Recitation & Memorization Player (December 16, 2026 — `v9.0.0`)
+
+- **Trigger:** Roadmap milestone `v9.0` (Al Islam competitive parity) requesting CDN-streamed verse/Surah audio recitation, word-by-word highlighting, and Hifz memorization tools with zero VPS MP3 storage.
+- **Shipped (`inQuran-Astro` `v9.0.0`):**
+  1. **Bismillah-Aware Hafs Mapping & Cached Segment API (`src/lib/audio.ts`, `src/pages/api/audio-segments.ts`):** Accurately maps inQuran verse indices (`1` = Bismillah for chapters other than 1 and 9) to Standard Hafs CDN coordinates across 5 Qaris (`Alafasy`, `Husary`, `Abdul Basit`, `Minshawi`, `Sudais`), with `24h` LRU-cached `GET /api/audio-segments`, stringified/protocol-relative payload normalization, and automatic EveryAyah failover.
+  2. **Sticky Bottom Player, Hifz Loops & Word Sync (`AudioPlayer.tsx`, `VerseList.tsx`, `Layout.astro`, `[...slug].astro`):** Added sticky bottom player with `requestAnimationFrame` word-by-word Arabic highlighting, per-verse Play/Pause triggers, `"Listen to Surah"` header button, playback speed (`0.75×–2×`), optional sequential English/Urdu translation audio, single-verse + custom `From → To` range repeat loops (`2×–30×`/`∞`), next-verse background preloading, and cancellable zero-freeze controls (`audio.test.ts`, `audio-segments.test.ts`, `AudioPlayer.test.tsx`, `VerseList.test.tsx`).
+
 ## Multilingual RRF + Cross-Encoder Semantic Search & Shared Inference Sidecar (December 16, 2026 — `v9.0.5`)
 
 - **Trigger:** Competitive gap closure on conceptual / natural-language search vs `alislam.org/quran/app` and memory consolidation across PM2 workers (`~2.4 GB` duplicated ONNX RSS → single shared sidecar).
