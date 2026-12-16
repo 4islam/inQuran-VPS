@@ -209,9 +209,25 @@ module.exports = {
             HOST: '127.0.0.1',
             NODE_ENV: 'production',
             SUPABASE_SSR_URL: 'http://127.0.0.1:8000',
+            INFERENCE_SERVICE_URL: 'http://127.0.0.1:4322',
             ...(supaEnv.ANON_KEY ? { PUBLIC_SUPABASE_ANON_KEY: supaEnv.ANON_KEY } : {}),
             ...(supaEnv.SERVICE_ROLE_KEY ? { SUPABASE_SERVICE_ROLE_KEY: supaEnv.SERVICE_ROLE_KEY } : {}),
             ...appOverrides,
+        }
+    }, {
+        name: 'inquran-inference',
+        script: './scripts/inference_server.mjs',
+        cwd: '$APP_DIR',
+        instances: 1,
+        exec_mode: 'fork',
+        max_memory_restart: '1400M',
+        kill_timeout: 10000,
+        listen_timeout: 15000,
+        node_args: '--max-old-space-size=1280',
+        env: {
+            INFERENCE_PORT: 4322,
+            INFERENCE_HOST: '127.0.0.1',
+            NODE_ENV: 'production',
         }
     }]
 };
@@ -221,7 +237,7 @@ echo "Locating entry file..."
 ENTRY_FILE=$(find dist -type f \( -name "entry.mjs" -o -name "index.mjs" -o -name "server.mjs" \) 2>/dev/null | head -n 1)
 
 if [ -n "$ENTRY_FILE" ]; then
-    sed -i "s|script: '.*'|script: './$ENTRY_FILE'|" ecosystem.config.cjs
+    sed -i "s|script: './dist/server/entry.mjs'|script: './$ENTRY_FILE'|" ecosystem.config.cjs
 fi
 
 echo "Updating symlink..."
@@ -240,8 +256,8 @@ chmod o+x "$HOME"
 cd "$APP_DIR"
 
 if pm2 describe $APP_NAME > /dev/null 2>&1; then
-    echo "App is already running. Performing zero-downtime reload..."
-    pm2 reload ecosystem.config.cjs --update-env || pm2 restart ecosystem.config.cjs --update-env
+    echo "App is already running. Performing zero-downtime startOrReload..."
+    pm2 startOrReload ecosystem.config.cjs --update-env || pm2 restart ecosystem.config.cjs --update-env
     pm2 scale $APP_NAME 3 2>/dev/null || true
 else
     echo "Starting app for the first time..."

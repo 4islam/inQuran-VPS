@@ -4,6 +4,14 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Multilingual RRF + Cross-Encoder Semantic Search & Shared Inference Sidecar (December 16, 2026 — `v9.0.5`)
+
+- **Trigger:** Competitive gap closure on conceptual / natural-language search vs `alislam.org/quran/app` and memory consolidation across PM2 workers (`~2.4 GB` duplicated ONNX RSS → single shared sidecar).
+- **Shipped (`inQuran-Astro` `v9.0.5` & `inQuran-VPS`):**
+  1. **Multilingual 384-Dim Embeddings + Postgres RRF (`20261216180000_multilingual_rrf_search.sql`, `generate_embeddings_v2.ts`):** Added `verses.embedding_v2 vector(384)` + HNSW index + `public.search_verses_rrf()` fusing lexical/phonetic/Imlaei/topic/notes rank with `Xenova/multilingual-e5-small` (`query:`/`passage:` prefixes over clean Surah + modern English + Sher Ali + Urdu + Topics + Short Commentary gist).
+  2. **Shared Inference Sidecar & Cross-Encoder Reranking (`scripts/inference_server.mjs`, `inference-client.ts`, `deploy_app.sh`, `smoke_test.sh`):** Added single `127.0.0.1:4322` PM2 fork sidecar (`inquran-inference`, `max_memory_restart: 1400M`) serving both `multilingual-e5-small` and `ms-marco-MiniLM-L-6-v2` reranking (reclaiming ~`1.5 GB` Production RAM across the 3 Astro cluster workers) plus smoke check #8.
+  3. **Search Mode UX (`SemanticSearchResults.tsx`, `VerseList.tsx`, `search.astro`):** Added `Hybrid (AI + Exact)` | `AI Conceptual` | `Exact Keyword` mode bar (`?mode=`), `AI Match` badges on conceptual hits, and enabled progressive multilingual semantic enrichment for Arabic/Urdu/Chinese queries.
+
 ## Al Islam Competitive Gap Sprint 1, Live VPS Capacity Audit & Semantic Search Blueprint (December 16, 2026 — `v8.14.0`)
 
 - **Trigger:** Competitive review comparing `inquran.com` against `new.alislam.org/library/quran` (`v1.27.11`) + `alislam.org/quran/app` (`v5.11.3`), paired with live Production and Staging VPS capacity checks.

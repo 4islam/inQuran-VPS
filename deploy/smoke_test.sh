@@ -123,6 +123,24 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 8. Shared Inference Sidecar responds on port 4322
+# ---------------------------------------------------------------------------
+check "Shared inference sidecar responds on port 4322..."
+INF_RESP=""
+for i in $(seq 1 10); do
+    INF_RESP=$(curl -s --max-time 3 "http://127.0.0.1:4322/health" || echo "")
+    if echo "$INF_RESP" | grep -q '"status":"ok"'; then
+        break
+    fi
+    sleep 1
+done
+if echo "$INF_RESP" | grep -q '"status":"ok"'; then
+    ok "Inference sidecar is healthy on port 4322."
+else
+    fail "Inference sidecar did not respond on port 4322. Response: ${INF_RESP:0:200}"
+fi
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo ""
