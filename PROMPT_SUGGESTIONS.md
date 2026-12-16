@@ -4,6 +4,12 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Compact Minimizable & Mobile-First Audio Bar (December 16, 2026 — `v9.0.2`)
+
+- **Trigger:** User feedback on bottom audio bar footprint and persistent open panels on desktop & mobile.
+- **Shipped (`inQuran-Astro` `v9.0.2`):**
+  - Refactored `src/components/AudioPlayer.tsx` into a slim single-row bottom dock with a **Minimize** toggle collapsing to a compact bottom-right Mini Pill (`Play/Pause`, active verse/track badge, `Expand`, `Close`, and hairline progress indicator), a mobile top scrubber row (`md:hidden`) + `env(safe-area-inset-bottom)` padding, and a single tabbed **Options** drawer (`Tracks & Reciter` | `Hifz / Repeat`) with a `Done` button and auto-collapse on outside tap/click, `Escape`, or new verse start (`AudioPlayer.test.tsx`).
+
 ## Multi-Track Audio Ordering, Auto-Displayed Translations & Repeat Fix (December 16, 2026 — `v9.0.1`)
 
 - **Trigger:** User reported single-verse & range repeats not repeating reliably and requested combinable, freely reorderable recitation tracks (`Arabic`, `Urdu`, `English` — defaulting to `Arabic` first) with automatic on-screen translation display without removing existing translations.
