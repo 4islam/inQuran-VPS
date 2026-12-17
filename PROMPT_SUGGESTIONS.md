@@ -4,6 +4,12 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Search Links on Urdu Morphology Glosses (December 17, 2026 — `v9.0.9`)
+
+- **Trigger:** User noted English meanings and Arabic words in Word-by-Word Morphology link to search/word pages, whereas Urdu word-by-word glosses were plain text.
+- **Shipped (`inQuran-Astro` `v9.0.9`):**
+  - Linked all desktop `[data-morph-urdu-cell]` and mobile `[data-morph-urdu]` Urdu glosses in `VerseExplore.tsx` via `buildUrduSearchHref()` to `/search?q=<normalizedUrdu>&aspects=ArabicSrc,Urdu` (`VerseExplore.test.tsx`, `aspect_selection_layout.test.ts`).
+
 ## Urdu Column in Word-by-Word Morphology (December 17, 2026 — `v9.0.8`)
 
 - **Trigger:** User requested adding an Urdu column to the Word-by-Word Morphology table now that Urdu WBW meanings are available.
