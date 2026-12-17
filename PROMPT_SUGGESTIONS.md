@@ -4,6 +4,14 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Urdu Lexical Coverage, Multi-Word Fallback, Noise Floor & Aspect Preservation (December 17, 2026 — `v9.0.10`)
+
+- **Trigger:** Clicking an Urdu word-by-word morphology link (e.g. `"میسر آجائے"`) kept existing URL/default aspects without searching Urdu translations lexically, fell back to noisy `~0.835–0.842` AI matches (`74:52`), and could drop user-selected aspects.
+- **Root Causes & Fixes (`inQuran-Astro` `v9.0.10`):**
+  1. **Urdu Language & Aspect Resolution (`search.ts`, `search.astro`):** Exported `deriveEffectiveSearchLanguages()` to always search all 4 Urdu editions (`Urdu`, `UrduTSN`, `UrduMaududi`, `UrduAhmedAli`) plus active translation `selectedAspects` on Urdu queries, and passed `lang=Urdu` / default `Urdu` aspect cleanly from `search.astro` -> `SemanticSearchResults`.
+  2. **Multi-Word Urdu Lexical Fallback & Non-Latin Floor (`search.ts`):** Added `extractUrduSearchFallbackTerms()` (edge-stopword trim, auxiliary-verb/particle stripping, oblique `-ے -> -ہ` stemming) invoked whenever unquoted multi-word Urdu queries yield `0` exact contiguous hits (across SSR, `hybrid`, and `exact` modes), and raised the non-Latin semantic floor from `0.835` to `0.862`/`0.855` (`bestSim - 0.025`).
+  3. **Aspect-Preserving Morphology Links (`VerseExplore.tsx`):** Updated `buildUrduSearchHref()` to preserve current URL `aspects`, append `Urdu` if no `Urdu*` aspect is present, and add `&lang=Urdu` (`search.test.ts`, `VerseExplore.test.tsx`, `aspect_selection_layout.test.ts`).
+
 ## Search Links on Urdu Morphology Glosses (December 17, 2026 — `v9.0.9`)
 
 - **Trigger:** User noted English meanings and Arabic words in Word-by-Word Morphology link to search/word pages, whereas Urdu word-by-word glosses were plain text.
