@@ -4,6 +4,13 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Audio Loading Spinner & Zero-Overlap Bottom Dock UI (December 17, 2026 — `v9.0.6`)
+
+- **Trigger:** User reported initial Play taking a few seconds without a loading indicator and overlapping floating bottom widgets (`QuickJumpModal`, `AutoScrollToolbar`) over the mobile AudioPlayer dock, Mini Pill, and Options drawer.
+- **Root Causes & Fixes (`inQuran-Astro` `v9.0.6`):**
+  1. **Immediate Activation & Loading Spinner (`Layout.astro`, `AudioPlayer.tsx`, `VerseList.tsx`):** Switched `<AudioPlayer client:load />` so first tap never waits for browser idle, added synchronous `0ms` animated spinner icons (`data-audio-icon="loading"`, `aria-busy="true"`) across tapped per-verse Play buttons and Expanded/Minimized AudioPlayer Play buttons until audio starts playing (`playing`/`canplay`), with tap-again cancellation during load.
+  2. **Dynamic Dock Offset & Layering (`custom.css`, `AudioPlayer.tsx`, `QuickJumpModal.tsx`, `AutoScrollToolbar.tsx`, `ContinueReadingToast.tsx`):** Coordinated bottom corner offsets via `--inquran-bottom-left-offset`, `--inquran-bottom-right-offset`, and `--inquran-audio-dock-pad` (`ResizeObserver`), stacking corners above the Expanded Dock and shifting `AutoScrollToolbar` above the Minimized Mini Pill (`z-[60]` dock above `z-40` closed corners; corners fade out while `data-audio-options-open="true"`).
+
 ## Instant Audio Start & O(1) Juz Verse-Jump Optimization (December 16, 2026 — `v9.0.4`)
 
 - **Trigger:** User reported noticeable startup delay and lag when jumping verses on long pages (such as Juz pages with up to 564 verses).
