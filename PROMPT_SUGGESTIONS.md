@@ -4,6 +4,14 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Morphology Search Parity, Mode-Switch Loading Feedback & Unified Search Card (December 17, 2026 — `v9.0.11`)
+
+- **Trigger:** User requested aligning English and Arabic Morphology links with Urdu aspect preservation, adding clear loading feedback when switching between `Hybrid`, `AI Conceptual`, and `Exact Keyword` search modes, and redesigning the cluttered Search header + mode switcher + scope pills + top pagination bar across mobile and desktop.
+- **Root Causes & Fixes (`inQuran-Astro` `v9.0.11`):**
+  1. **Morphology Pool & Aspect Parity (`VerseExplore.tsx`, `search.ts`):** Added `getActiveUrlAspects()`, `buildEnglishSearchHref()`, and `withPreservedAspects()` so English glosses preserve URL `aspects` + append `English` + pass unquoted `lang=English`, and Arabic `Word`/`Root`/`Lemma`/`Stem` links forward `?aspects=...`. Added `ENGLISH_TRANSLATION_IDS` fallback in `search.ts` when primary `English` returns 0 lexical matches.
+  2. **Instant Cancellable Mode/Page/Scope Feedback & Race Fix (`SemanticSearchResults.tsx`, `SearchScopeToggle.tsx`):** Decoupled the busy `role="status"` banner from `refinements.length > 0` so mode switches (`pendingAction='mode'`) and page changes (`pendingAction='page'`) immediately display an inline tab spinner, top progress hairline, status text, and `Cancel` (`AbortController`). Eliminated unstable `initialRefinements = []` default reference re-aborting requests during re-renders and guarded the `100ms` initial semantic timer with `semanticTimerRef`. Added `variant="embedded"` + inline `Cancel` (`window.stop()`) + `pageshow` reset to `SearchScopeToggle`.
+  3. **Unified Responsive Search Control Card (`search.astro`, `SemanticSearchResults.tsx`):** Simplified the page `<header>` row to title + Print/Share icons (`break-words min-w-0`), merged mode tabs + scopes + live count + inline `Prev / Page X / Y / Next` pagination into one 2-tier card, removed the floating count row and unused `SearchSummary` `mb-8` gap, and updated unit tests (`VerseExplore.test.tsx`, `SemanticSearchResults.test.tsx`, `search.test.ts`).
+
 ## Urdu Lexical Coverage, Multi-Word Fallback, Noise Floor & Aspect Preservation (December 17, 2026 — `v9.0.10`)
 
 - **Trigger:** Clicking an Urdu word-by-word morphology link (e.g. `"میسر آجائے"`) kept existing URL/default aspects without searching Urdu translations lexically, fell back to noisy `~0.835–0.842` AI matches (`74:52`), and could drop user-selected aspects.
