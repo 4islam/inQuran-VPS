@@ -4,6 +4,13 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Scroll-Up Reveal Header, Sticky View Aspects & Top Page Strip (December 17, 2026 — `v9.0.7`)
+
+- **Trigger:** User reported having to scroll all the way to the bottom on mobile multi-page views (e.g., `/chapter/18?page=2&limit=19`) to tap `Prev`, and having to scroll back to the top to reach Settings, Search, Jump, or View Aspects (due to `<div class="print:hidden">` in `Layout.astro` breaking `<header class="sticky top-0">`).
+- **Root Causes & Fixes (`inQuran-Astro` `v9.0.7`):**
+  1. **Real Sticky Headroom Header (`Layout.astro`, `Header.astro`, `HeaderContextBar.tsx`, `SettingsMenu.tsx`, `custom.css`):** Unwrapped `<Header />` in `Layout.astro` so `#site-header` sticks to `<body>`, added scroll-direction auto-hide/reveal (`top: 0` / `top: -128px`, keeping `fixed` Settings backdrop viewport-anchored and locking open when `[aria-expanded="true"]`), and revealed an `Aspects (N)` drawer trigger + `‹ Page X / Y ›` switcher when `scrollY > 180`.
+  2. **Portaled View Aspects & Top Pagination (`AspectSelection.tsx`, `Pagination.tsx`, `PaginationController.tsx`, `ContextualVerseExplorer.tsx`, `SemanticSearchResults.tsx`, `[...slug].astro`):** Portaled the `Add Aspects` slide-over drawer to `document.body` (`z-[100]`) and added `variant="compact"` inline top pagination strips (`data-pagination-top-prev`/`next`) above `<VerseList />` across paginated views (`HeaderContextBar.test.tsx`, `Pagination.test.tsx`).
+
 ## Audio Loading Spinner & Zero-Overlap Bottom Dock UI (December 17, 2026 — `v9.0.6`)
 
 - **Trigger:** User reported initial Play taking a few seconds without a loading indicator and overlapping floating bottom widgets (`QuickJumpModal`, `AutoScrollToolbar`) over the mobile AudioPlayer dock, Mini Pill, and Options drawer.
