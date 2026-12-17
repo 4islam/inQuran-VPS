@@ -4,6 +4,12 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Urdu Column in Word-by-Word Morphology (December 17, 2026 — `v9.0.8`)
+
+- **Trigger:** User requested adding an Urdu column to the Word-by-Word Morphology table now that Urdu WBW meanings are available.
+- **Shipped (`inQuran-Astro` `v9.0.8`):**
+  - **`VerseExplore.tsx`:** Fetches `GET /api/word-gloss?chapter=C&verse=V&script=uthmani` in parallel (`3s` child `AbortController`, non-blocking graceful fallback to 6-column `Meaning` table on error) and renders a dedicated RTL `Urdu` column (`dir="rtl" lang="ur" font-urdu`) between `Word` and `English` on desktop/tablet plus RTL Urdu word glosses above English meanings on mobile cards (`VerseExplore.test.tsx`).
+
 ## Scroll-Up Reveal Header, Sticky View Aspects & Top Page Strip (December 17, 2026 — `v9.0.7`)
 
 - **Trigger:** User reported having to scroll all the way to the bottom on mobile multi-page views (e.g., `/chapter/18?page=2&limit=19`) to tap `Prev`, and having to scroll back to the top to reach Settings, Search, Jump, or View Aspects (due to `<div class="print:hidden">` in `Layout.astro` breaking `<header class="sticky top-0">`).
