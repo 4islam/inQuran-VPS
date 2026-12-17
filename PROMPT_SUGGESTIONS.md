@@ -4,6 +4,13 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Instant Audio Start & O(1) Juz Verse-Jump Optimization (December 16, 2026 — `v9.0.4`)
+
+- **Trigger:** User reported noticeable startup delay and lag when jumping verses on long pages (such as Juz pages with up to 564 verses).
+- **Root Causes & Fixes (`inQuran-Astro` `v9.0.4`):**
+  1. **Blocking Segment Fetch Before `audio.play()` (`src/lib/audio.ts`, `AudioPlayer.tsx`):** `startTrackAt()` previously awaited `/api/audio-segments` (`~454ms` for Surah 2) before setting `audio.src` and calling `audio.play()`. Added deterministic `primaryBaseUrl` / `buildPrimaryAudioUrl()` across all 5 Qaris so `audio.play()` fires immediately while segments resolve asynchronously via per-chapter `inFlightSegmentsRef`, plus proactive next-verse MP3 & next-chapter segment preloading at track start and memoized Hifz `<option>` lists.
+  2. **O(N) Full-List Re-Renders on Long Juz Pages (`VerseList.tsx`):** Replaced React `audioState` re-renders across every verse card on play, buffer, jump, and 4×/sec word ticks with direct O(1) DOM highlighting (`applyAudioHighlight`), added a `4,000`-entry LRU cache in `safeSanitize()`, and memoized `defaultQueue` (`audio.test.ts`, `AudioPlayer.test.tsx`, `VerseList.test.tsx`).
+
 ## Cross-Page Auto-Advance Audio, Dual-Script Word Sync & Urdu Word Glosses (December 16, 2026 — `v9.0.3`)
 
 - **Trigger:** User requested automatic next-page transition at the end of a page during continuous audio playback, simultaneous word-by-word highlighting on both Uthmani and Noor Majadi Arabic scripts, and Urdu word-by-word meanings on hover/tap glosses.
