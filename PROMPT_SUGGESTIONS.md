@@ -2,7 +2,19 @@ Review production logs and add your suggestions for the next release here.
 
 ## Pending Action Items
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
-_No pending items._
+- [ ] Audit Production `inquran-astro` worker RSS memory (~1.1–1.3 GiB per worker despite the shared `inquran-inference` sidecar): verify whether `/api/books-search` or `/api/summarize` loads `@xenova/transformers` in-process or whether `LRU_CACHE`/SSR caching drives heap growth, and route/cap memory if confirmed.
+
+## GIN-Indexed Non-Latin Search, Urdu Punctuation Fallback & Feedback Auth Status (December 22, 2026 — `v9.0.13`)
+
+- **Trigger:** Read-only ops audit surfaced frequent `[SSR Search Timeout] Query timed out after 6s` on multi-word Urdu queries across Production (`~34–36 KB` per worker error log) and Staging, `4.27s` latency on `/search?q=بكه`, and `8` HTTP `503` responses on Staging `GET /api/feedback`.
+- **Root Causes & Fixes (`inQuran-Astro` `fdd0a97`, `f95be0b` — Release `20261222_121104`, Staging & Production `8/8` smoke tests passing):**
+  1. **Unindexed Non-Latin Search in `search_verses_rrf()` (`20261222000000_fast_indexed_nonlatin_search.sql`):** Added `public.nonlatin_translations_imlaei(jsonb)` + GIN trigram index (`verses_nonlatin_trans_imlaei_trgm_idx`, `max_parallel_maintenance_workers = 0`), branched non-Latin queries through a source-tagged `nonlatin_prefilter` CTE, dropped dead English `strip_html_and_tsvector`/`regexp_replace` calls on non-Latin queries, and boosted `text_uthmani` matches so `3:97` (`بِبَكَّةَ`) ranks `#1 exact` (`lexical_score: 16`).
+     - **SQL `EXPLAIN ANALYZE` (Production):** `بكه` **`3,171 ms` → `335.9 ms`** (`282.8 ms` Staging; `3:97` `#1 exact`); `تو بدکتا۔ تو بھاگتا` **`6s+` timeout → `16.4 ms`** (`12.5 ms` Staging); `بھاگتا` **`21.5 ms`** (`33.7 ms` Staging).
+     - **Live HTTP (`inquran.com`):** `/search?q=%D8%A8%D9%83%D9%87` **`4.27s` → `0.15s`**; `/search?q=تو بدکتا۔ تو بھاگتا` **`200` in `0.63s`**; `/search?q=islam` **`0.17s`**; `/` **`0.057s`**. Zero new `[SSR Search Timeout]` entries logged post-deploy.
+  2. **Urdu Fallback Punctuation Sanitization & SSR Budget (`src/lib/server/search.ts`):** Stripped Urdu/ASCII punctuation (`۔،؟؛()...`) before tokenizing multi-word glosses, expanded common Urdu pronouns/auxiliaries in `URDU_AUX_STOPWORDS`, and added a `3.5s` `skipSemantic` fallback budget guard.
+  3. **Fail-Closed `401` on Unauthenticated Admin Feedback (`src/pages/api/feedback/index.ts`, `index.test.ts`):** Returned `401 Unauthorized` (instead of `503`) for `GET` and `PATCH` when `FEEDBACK_ADMIN_TOKEN` is unset or invalid — verified `401` on both `uat.inquran.com/api/feedback` and `inquran.com/api/feedback`.
+- **Verification:** `npx astro check` (`0` errors, `0` warnings), `vitest` (`34/34` passing), `ASTRO_ADAPTER=node npx astro build` (`3.57s`), Staging & Production `8/8` smoke tests.
+- **Automations Restored:** Created persistent Antigravity Automations `inQuran Daily Ops & Log Review` (`CRON_TZ=America/Edmonton 0 2 * * *`) and `inQuran Weekly Roadmap & Dependency Audit` (`CRON_TZ=America/Edmonton 0 9 * * 0`).
 
 ## Morphology Search Parity, Mode-Switch Loading Feedback & Unified Search Card (December 17, 2026 — `v9.0.11`)
 
