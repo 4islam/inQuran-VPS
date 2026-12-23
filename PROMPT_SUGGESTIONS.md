@@ -3,6 +3,14 @@ Review production logs and add your suggestions for the next release here.
 ## Pending Action Items
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 
+## Stateless Sharing URL Compression (December 23, 2026 — `v9.1.1`)
+
+- **Trigger:** User requested shortening verbose shared links (e.g., `144`-char audio preset URL with percent-encoded `%2C`/`%3A` noise).
+- **Shipped (`inQuran-Astro` `v9.1.1`):**
+  - **Compact Aspect Codes (`src/lib/resource-utils.ts`):** Bidirectional 2-char codes for all 29 DB resources (`?a=as.en.ur.es`, omitting default `ArabicSrc,English`).
+  - **Single-Token Audio Preset (`src/lib/audio.ts`):** `?p=<ch>.<v>[_r<rec>][_t<tracks>][_s<spd>][_v<rep>][_l<range>[x<n>]][_ns]`, dropping redundant `#C:V` hashes (`144` → `60` chars, **58% shorter**: `https://inquran.com/c/7?a=as.en.ur.es&p=7.18_rb_taue_s1.5_v3`; `78:11` repeat `2×` → **36 chars**: `https://inquran.com/c/78?p=78.11_v2`).
+  - **Compact Deep Links & Clean Punctuation (`src/lib/share-utils.ts`, `ExegesisContent.tsx`, `ShareModal.tsx`, `bismillah.ts`):** `?v=<videoId>`, `?cm=<commentaryId>`, clean `:`, `,`, `;` in `/search?verses=...`, and `b=0|1` alias. 100% backward-compatible with all legacy verbose URLs.
+
 ## First-Class Sharing Engine: Audio/Hifz Presets, Video Class & Commentary Deep Links, Bookmark Collections & Short-Link Fix (December 23, 2026 — `v9.1.0`)
 
 - **Trigger:** User requested first-class shareable links for configured Audio/Hifz player presets (Screenshot 1: Surah 78, active verse `78:11`, Repeat `2×`, tracks, reciter, speed, range loop) and specific Video Class/Study Studio tabs (Screenshot 2: Surah 78:11 Tarjamatul Quran Class), plus a full project-wide sharing audit.
