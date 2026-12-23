@@ -2,6 +2,11 @@
 
 Executed prompts, bug reports, and feature requests from `PROMPT_SUGGESTIONS.md` (`## Pending Action Items`) are automatically moved here once implemented, verified, and deployed by the Antigravity workflow / daily 2:00 AM daemon.
 
+## 2026-12-23
+
+- [x] **(2026-12-23 | `v9.0.16` | `639bc41`, `93923ad`)** Audit Production `inquran-astro` worker RSS memory (~1.1–1.3 GiB per worker despite the shared `inquran-inference` sidecar): verify whether `/api/books-search` or `/api/summarize` loads `@xenova/transformers` in-process or whether `LRU_CACHE`/SSR caching drives heap growth, and route/cap memory if confirmed.
+  - **Outcome:** Confirmed via `/proc/<pid>/maps` and empirical Staging heap profiling (`PORT=4399`) that unbounded/non-pruned `LRU_CACHE` (`500` entries × `~2.2 MB`), `CONTEXT_CACHE`, SSR `SANITIZE_CACHE`, and `--max-old-space-size=2560` drove worker RSS to `1.4–2.3 GiB`, while `/api/books-search` and `/api/summarize` carried latent in-process `@xenova/transformers` loaders. Bounded all server caches with active TTL pruning + `slimVersesForSSR()`, routed MiniLM embeddings to `inquran-inference`, switched sidecar-backed `/api/summarize` to zero-ONNX extractive summaries, right-sized PM2 worker caps (`768 MB` old-space / `900M` restart), verified `npx astro check` (`0` errors), `vitest` (`5/5` targeted suites / `34/34` tests), and deployed to Staging (`20261223_081843`) and Production (`20261223_082102`) with `8/8` smoke tests passing on both, reducing Production worker RSS from `1,362–1,646 MB` to `146–160 MB` (`+3.2 GiB` host RAM reclaimed).
+
 ## 2026-12-05
 
 - [x] **(2026-12-05 | `v8.10.0` | `27c3612`)** Add distraction-free contextual search across Topics, Chapters, Juz, Ruku, Morphology (Root/Lemma/Stem/Word), and iterative search-within-results refinement (`?within=`), strictly scoped to selected View Aspects and active Search Scopes, plus restore `topic_filter` and add `ruku_filter` in `public.search_verses`.
