@@ -3,6 +3,15 @@ Review production logs and add your suggestions for the next release here.
 ## Pending Action Items
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 
+## Universal Compact `?a=` Aspect URLs & Duplicate Param Bug Fix (December 23, 2026 — `v9.1.2`)
+
+- **Trigger:** User reported duplicate `?a=en.an&aspects=English%2CArabicSrc` in browser URL bar and asked that aspect parameters stay shortened everywhere.
+- **Root Cause:** `SettingsMenu.tsx` ignored compact `a=` on mount and font toggle, falling back to `['ArabicSrc', lang]` and writing raw `aspects=English%2CArabicSrc` alongside existing `a=`.
+- **Shipped (`inQuran-Astro` `v9.1.2`):**
+  - Added `setCompactAspectsParam()` and `buildCompactAspectsQuery()` in `src/lib/resource-utils.ts` (always deletes both `aspects` and `a` before setting compact `a=`, omitting defaults unless `defaultAspects === null`).
+  - Fixed `SettingsMenu.tsx` (preserves explicit URL aspects without reloading/rewriting, aligns `--font-arabic` per view, reads compact `a=` for Urdu Font selector) and updated `AspectSelection.tsx`, `ContextualVerseExplorer.tsx`, `GlobalJumpModal.tsx`, `HeaderSearch.tsx`, `VerseExplore.tsx`, `SemanticSearchResults.tsx`, `RamadhanReflection.tsx`, `VerseOfTheDay.astro`, and all SSR pages (`[...slug].astro`, `chapter/[chapter]/verse/[verse].astro`, `juz/[id].astro`, `ruku/[id].astro`, `topic/[...slug].astro`, `search.astro`, `root/[slug].astro`, `lemma/[slug].astro`, `stem/[slug].astro`, `word/[slug].astro`) to emit compact `?a=`.
+  - Added `src/components/SettingsMenu.test.tsx` and updated `resource-utils.test.ts`, `AspectSelection.test.tsx`, and `VerseExplore.test.tsx`.
+
 ## Stateless Sharing URL Compression (December 23, 2026 — `v9.1.1`)
 
 - **Trigger:** User requested shortening verbose shared links (e.g., `144`-char audio preset URL with percent-encoded `%2C`/`%3A` noise).
