@@ -2,6 +2,16 @@ Review production logs and add your suggestions for the next release here.
 
 ## Pending Action Items
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
+
+## First-Class Sharing Engine: Audio/Hifz Presets, Video Class & Commentary Deep Links, Bookmark Collections & Short-Link Fix (December 23, 2026 — `v9.1.0`)
+
+- **Trigger:** User requested first-class shareable links for configured Audio/Hifz player presets (Screenshot 1: Surah 78, active verse `78:11`, Repeat `2×`, tracks, reciter, speed, range loop) and specific Video Class/Study Studio tabs (Screenshot 2: Surah 78:11 Tarjamatul Quran Class), plus a full project-wide sharing audit.
+- **Root-Cause Bug Fixed:** `ShareModal` previously replaced `/chapter/` with `/c/` before checking `/chapter/:c/verse/:v`, turning single-verse links like `/chapter/78/verse/11` into `/c/78/verse/11` (which silently fell through to Surah Al-Fatihah `1:11`), and read stale SSR `url` params instead of live client-side query state.
+- **Shipped (`inQuran-Astro` `v9.1.0`):**
+  1. **Core Share Utils & Legacy Redirect (`src/lib/share-utils.ts`, `src/pages/[...slug].astro`):** Added `shortenSharePath()` (matching `/chapter/:c/verse/:v` → `/s/:c/:v` first), `normalizeCanonicalPath()`, `buildStudyStudioShareUrl()`, `buildBookmarksCollectionShareUrl()`, `formatRichShareText()`, `canUseNativeShare()`/`triggerNativeShare()`, and `301` redirects from legacy `/c/:c/verse/:v` (and `/c/:c/:v`) links to `/chapter/:c/verse/:v`.
+  2. **Audio/Hifz Preset Sharing (`src/lib/audio.ts`, `src/components/AudioPlayer.tsx`, `src/components/ShareModal.tsx`):** Added `encodeAudioPresetParams`/`parseAudioPresetFromUrl`/`buildAudioPresetShareUrl`/`formatAudioPresetSummary` (`?play=...&rec=...&tracks=...&spd=...&rep=...&loop=...&lrep=...&ascroll=...`), first-class **Share** / **Share Preset** buttons inside `AudioPlayer`, optional **Include active Audio Player preset** toggle inside `ShareModal`, non-destructive in-memory recipient loading (never overwrites saved `localStorage`), and a friendly autoplay-blocked **Start Recitation** banner.
+  3. **Study Studio & Exegesis Drawer Sharing (`src/components/ExegesisContent.tsx`, `src/components/ExegesisDrawer.tsx`, `src/pages/chapter/[chapter]/verse/[verse].astro`):** Synced active tab (`?tab=video`, `?tab=commentaries`, `?tab=crossrefs`) to live URL, added deep-link auto-expand/scroll for `?video=<videoId>` and `?commentary=<id>`, added contextual **Share** buttons on Video Class cards, Commentary cards, Cross References, and `ExegesisDrawer` header (portaled inside native `<dialog>` top layer), and kept `ShareModal` synced to the live active tab with a 1-click toggle.
+  4. **Project-Wide First-Class Sharing:** Fixed `/search` share titles for `?verses=` collections, added **Share Collection** (`/search?verses=...`) + per-bookmark Share buttons on `/bookmarks`, added `?q=` URL sync + **Copy Search Link** on `/books-search`, added Share buttons to `/topics/changes` and `/morphology/deviations`, and added Native Web Share API (`Share…`) support in `ShareModal`.
 _No pending items._
 
 ## Production & Staging Log Audit + Worker RSS Remediation (December 23, 2026 — `v9.0.16`)
