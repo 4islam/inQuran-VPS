@@ -2,6 +2,24 @@ Review production logs and add your suggestions for the next release here.
 
 ## Pending Action Items
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
+_No pending items._
+
+## Daily Ops & Health Audit (December 24, 2026 — Read-Only)
+
+- **Preflight & Scope:** `inQuran-Astro` (`main` @ `c82df4b`) has uncommitted local edits in `.vscode/settings.json` and `supabase/.temp/cli-latest`; left untouched and restricted this run to read-only diagnostics. `inQuran-VPS` (`main` @ `0b9fc4f`) was clean, and `## Pending Action Items` had `0` unchecked items.
+- **Production (`142.132.160.191`, `inquran-web-1`) Health:**
+  - **Host & Containers:** Load `0.19 / 0.48 / 0.58`, RAM `5.5Gi / 15Gi` used (`9.7Gi` available), Disk `32%` (`99G` free), `11/11` Supabase containers `Up 5 months (healthy)`.
+  - **PM2 & Inference:** `inquran-astro` (3 cluster workers) online `93m–109m` at `305.5–314.2 MB` RSS (clean zero-downtime cluster reloads at `06:11–06:27` UTC upon hitting `900M` `max_memory_restart` ~6h after the `00:01:33` UTC deploy); `inquran-inference` online `7h` at `717.3 MB` RSS (`/health`: `embedderLoaded: true`, `minilmLoaded: false`, `rerankerLoaded: true`, `cacheSize: 500`). Zero new errors in `inquran-astro-error-*.log` since `2026-12-23 05:28 UTC` and `0` bytes in `inquran-inference-error-3.log`.
+  - **Nginx (`00:00–08:01` UTC):** `304,324` requests (`285,218` `200`, `16,044` `301`, `1,914` `302`, `882` `404`, `218` `400`, `39` `499`, `1` `401`, and `1` `502` at `00:01:32` UTC during deploy — **0 post-deploy `5xx`** across heavy bot crawl volume led by `ExaSearchBot` `63,723` and `PerplexityBot` `50,427`).
+  - **Live `https://inquran.com`:** `/` (`0.330s`), `/chapters` (`0.238s`), `/morphology` (`0.241s`), `/search?q=islam` (`1.739s`), `/search?q=%D8%A8%D9%83%D9%87` (`0.893s`), `/about` (`0.224s`), `/api/suggestions?q=tanasukh` (`0.996s`), `POST /api/search` (`0.809s`, `rerankerUsed: true`, `filteredLength: 5`) — all HTTP `200`.
+- **Staging (`159.69.12.202`, `iQ-web-staging`) Health:**
+  - **Host & Containers:** Load `0.61 / 0.54 / 0.54`, RAM `4.2Gi / 7.6Gi` used (`3.3Gi` available), Disk `50%` (`37G` free), `11/11` Supabase containers `Up 5 months (healthy)`.
+  - **PM2 & Inference:** `inquran-astro` (3 cluster workers) online `10h` at `196.3–204.1 MB` RSS; `inquran-inference` online `10h` at `692.8 MB` RSS (`/health`: `embedderLoaded: true`, `minilmLoaded: false`, `rerankerLoaded: true`, `cacheSize: 251`). Zero new errors since `2026-12-23 08:16 UTC`.
+  - **Nginx:** `2,615` requests today (`1,754` `200`, `493` `301`, `283` `404` scanner probes, `43` `400`, `21` `403`, `2` `401`, `1` `302`, **`0` `5xx`**), `error.log` `0` bytes.
+  - **Live `https://uat.inquran.com`:** `/` (`0.500s`), `/chapters` (`0.275s`), `/morphology` (`1.122s`), `/search?q=islam` (`1.823s`), `/search?q=%D8%A8%D9%83%D9%87` (`1.195s`), `/about` (`0.269s`), `/api/suggestions?q=tanasukh` (`1.018s`), `POST /api/search` (`0.770s`, `rerankerUsed: true`, `filteredLength: 5`) — all HTTP `200`.
+- **Observations / Recommendations:**
+  1. Commit or stash `.vscode/settings.json` and `supabase/.temp/cli-latest` in `inQuran-Astro` so future scheduled runs have a clean working tree.
+  2. High AI crawler volume (`ExaSearchBot`, `PerplexityBot`, `ShapBot`, `MirendilBot` hitting `/supabase/rest/v1/dictionary_*` and `/api/word-gloss` / `/api/exegesis`) drove `304k+` requests in 8h on Production and triggered one clean `900M` RSS reload cycle per worker after ~6h (`0` `502`s); consider rate-limiting aggressive non-search AI scrapers on `/api/*` and `/supabase/rest/v1/*` at Nginx/Cloudflare if crawl volume grows further.
 
 ## Universal Compact `?a=` Aspect URLs & Duplicate Param Bug Fix (December 23, 2026 — `v9.1.2`)
 
@@ -29,7 +47,6 @@ Review production logs and add your suggestions for the next release here.
   2. **Audio/Hifz Preset Sharing (`src/lib/audio.ts`, `src/components/AudioPlayer.tsx`, `src/components/ShareModal.tsx`):** Added `encodeAudioPresetParams`/`parseAudioPresetFromUrl`/`buildAudioPresetShareUrl`/`formatAudioPresetSummary` (`?play=...&rec=...&tracks=...&spd=...&rep=...&loop=...&lrep=...&ascroll=...`), first-class **Share** / **Share Preset** buttons inside `AudioPlayer`, optional **Include active Audio Player preset** toggle inside `ShareModal`, non-destructive in-memory recipient loading (never overwrites saved `localStorage`), and a friendly autoplay-blocked **Start Recitation** banner.
   3. **Study Studio & Exegesis Drawer Sharing (`src/components/ExegesisContent.tsx`, `src/components/ExegesisDrawer.tsx`, `src/pages/chapter/[chapter]/verse/[verse].astro`):** Synced active tab (`?tab=video`, `?tab=commentaries`, `?tab=crossrefs`) to live URL, added deep-link auto-expand/scroll for `?video=<videoId>` and `?commentary=<id>`, added contextual **Share** buttons on Video Class cards, Commentary cards, Cross References, and `ExegesisDrawer` header (portaled inside native `<dialog>` top layer), and kept `ShareModal` synced to the live active tab with a 1-click toggle.
   4. **Project-Wide First-Class Sharing:** Fixed `/search` share titles for `?verses=` collections, added **Share Collection** (`/search?verses=...`) + per-bookmark Share buttons on `/bookmarks`, added `?q=` URL sync + **Copy Search Link** on `/books-search`, added Share buttons to `/topics/changes` and `/morphology/deviations`, and added Native Web Share API (`Share…`) support in `ShareModal`.
-_No pending items._
 
 ## Production & Staging Log Audit + Worker RSS Remediation (December 23, 2026 — `v9.0.16`)
 
