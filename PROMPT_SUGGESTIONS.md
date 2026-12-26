@@ -5,6 +5,14 @@ Review production logs and add your suggestions for the next release here.
 - [ ] Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
 - [ ] Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
 
+## `v9.3.2` — Whole-Quran Audio Word-Sync Repair & Breath-Pause Highlight Hygiene (December 26, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.3.2`):**
+  - Audited all `6,236` verses × `11` segment-enabled reciters (`68,596` files) against live DOM tokenization (`isQuranicPauseOrSymbol`). Confirmed `5:84` (Hafs `5:83`) already excludes `ۖ` (`U+06D6`) cleanly on both `ArabicSrc` and `ArabicNoor` (`21` spoken words, `seg14 = ٱلْحَقِّ`, `seg15 = يَقُولُونَ`).
+  - Added `repairSegmentsForSpokenCount()` (`src/lib/audio.ts`, wired into `src/components/AudioPlayer.tsx`) to automatically collapse all **18** upstream Quran.com `v4` `ۚ` pause-symbol `+1`/`+2` word-index shifts (`10:1`, `11:1`, `12:1`, `13:1`, `14:1`, `15:1`, `27:1` across 8 reciters) and bridge **385** leading/interior Idgham & preposition skips (`55` leading, `330` interior) while preserving clean and truncated/under-indexed verses untouched.
+  - Capped `findActiveWordRange()` gap bridging at `MAX_WORD_GAP_BRIDGE_MS = 350ms` so highlights clear cleanly during multi-second breath pauses & phrase repeats (e.g., `5:83` after `ٱلْحَقِّ ۖ` on Abdul Basit / Husary / Minshawi) instead of freezing on the previous word.
+  - Added targeted unit tests in `audio.test.ts`, `VerseList.test.tsx`, and `AudioPlayer.test.tsx`.
+
 ## `v9.3.1` — Surah Intro Polish, Shareable UI State, Flowing Translation Verse Badges, Source-Level Topic Fixes & Periodic Cache Refresh (December 26, 2026)
 
 - **Shipped (`inQuran-Astro` `v9.3.1`, `inQuran-VPS` deploy scripts):**
