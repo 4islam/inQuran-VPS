@@ -4,6 +4,23 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Daily Ops & Health Audit (December 26, 2026 — Read-Only)
+
+- **Preflight & Scope:** `inQuran-Astro` (`main` @ `c82df4b`) has uncommitted local work (`.vscode/settings.json`, `ROADMAP.md`, `supabase/.temp/cli-latest`, and untracked `docs/COMPETITIVE_ANALYSIS_QURAN_COM.md`); left untouched and restricted this run to read-only diagnostics. `inQuran-VPS` (`main` @ `89feb4e`) was clean, and `## Pending Action Items` had `0` unchecked items.
+- **Production (`142.132.160.191`, `inquran-web-1`, release `20261224_000051`) Health:**
+  - **Host & Containers:** Load `0.86 / 0.89 / 0.75`, RAM `6.1Gi / 15Gi` used (`9.2Gi` available), Disk `32%` (`98G` free), `11/11` Supabase containers `Up 5 months (healthy)`.
+  - **PM2 & Inference:** `inquran-astro` (3 cluster workers) online `473m–690m` at `378.5–568.4 MB` RSS (clean zero-downtime `900M` `--max-memory-restart` reloads at `2026-12-25T23:39:54Z` for worker `1` and `2026-12-26T00:07:54Z` for worker `0`); `inquran-inference` online `3360m` (`56h`) at `739.7 MB` RSS (`/health`: `embedderLoaded: true`, `minilmLoaded: false`, `rerankerLoaded: true`, `cacheSize: 500`, `0` bytes in `inquran-inference-error-3.log`). In `inquran-astro-error-0.log` (`1,872` lines), all lines after line `780` are bot-triggered `Error fetching verse` `PGRST116` (`0 rows`) responses; `inquran-astro-out-0.log` logged `No API Route handler exists for the method "OPTIONS" for the route "/api/track-root-view"`.
+  - **Nginx (`26/Dec/2026` `00:00–08:01` UTC):** `63,699` requests (`59,369` `200`, `2,669` `301`, `560` `302`, `555` `404`, `536` `400`, `10` `499`, **`0` `5xx`**), `error.log` `0` bytes. Top crawlers: `ExaSearchBot` (`12,435`), `meta-webindexer` (`5,766`), `ShapBot` (`4,487`), `AhrefsBot` (`2,133`), `Epochal-Search` (`1,559`), `PerplexityBot` (`1,146`). Top `404` path: `/api/track-root-view` (`169`: `156` `OPTIONS`, `13` `GET`; `POST` succeeded with `1,250` `200`s).
+  - **Live `https://inquran.com`:** `/` (`0.361s`), `/chapters` (`0.271s`), `/morphology` (`0.247s`), `/search?q=islam` (`0.093s`), `/search?q=%D8%A8%D9%83%D9%87` (`0.096s`), `/about` (`0.229s`), `/api/suggestions?q=tanasukh` (`0.954s`), `POST /api/search` (`1.093s`, `count: 20`, `results_len: 20`) — all HTTP `200`.
+- **Staging (`159.69.12.202`, `iQ-web-staging`, release `20261223_210100`) Health:**
+  - **Host & Containers:** Load `1.16 / 0.59 / 0.54`, RAM `4.7Gi / 7.6Gi` used (`2.9Gi` available), Disk `50%` (`37G` free), `11/11` Supabase containers `Up 5 months (healthy)`.
+  - **PM2 & Inference:** `inquran-astro` (3 cluster workers) online `3540m` (`59h`) at `320.4–331.9 MB` RSS; `inquran-inference` online `3540m` at `754.5 MB` RSS (`/health`: `embedderLoaded: true`, `minilmLoaded: false`, `rerankerLoaded: true`, `cacheSize: 500`). Zero new PM2 errors since `2026-12-23 08:16 UTC`.
+  - **Nginx (`26/Dec/2026` `00:00–08:01` UTC):** `5,651` requests (`5,287` `200`, `160` `301`, `138` `404`, `62` `400`, `4` `403`, **`0` `5xx`**), `error.log` `0` bytes. Top crawlers: `Googlebot` (`3,715`), `GPTBot` (`1`).
+  - **Live `https://uat.inquran.com`:** `/` (`0.461s`), `/chapters` (`0.268s`), `/morphology` (`0.961s`), `/search?q=islam` (`1.756s`), `/search?q=%D8%A8%D9%83%D9%87` (`1.199s`), `/about` (`0.256s`), `/api/suggestions?q=tanasukh` (`0.969s`), `POST /api/search` (`1.232s`, `count: 20`, `results_len: 20`) — all HTTP `200`.
+- **Observations / Recommendations:**
+  1. Clean up or commit uncommitted local edits in `inQuran-Astro` (`.vscode/settings.json`, `ROADMAP.md`, `supabase/.temp/cli-latest`, `docs/COMPETITIVE_ANALYSIS_QURAN_COM.md`) when ready so automated deploys are unblocked.
+  2. Add an explicit `OPTIONS` (`204`) handler on `/api/track-root-view` (in addition to `/api/exegesis`) once `inQuran-Astro` is clean to eliminate the `156` daily `OPTIONS` `404`s and router warnings, and consider switching `.single()` to `.maybeSingle()` on verse lookup paths to eliminate noisy `PGRST116` stderr logs on bot 404 probes.
+
 ## Daily Ops & Health Audit (December 25, 2026 — Read-Only)
 
 - **Preflight & Scope:** `inQuran-Astro` (`main` @ `c82df4b`) has uncommitted local work (`.vscode/settings.json`, `ROADMAP.md`, `supabase/.temp/cli-latest`, and untracked `docs/COMPETITIVE_ANALYSIS_QURAN_COM.md`); left untouched and restricted this run to read-only diagnostics. `inQuran-VPS` (`main` @ `94f3056`) was clean, and `## Pending Action Items` had `0` unchecked items.
