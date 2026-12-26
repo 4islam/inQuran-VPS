@@ -5,6 +5,15 @@ Review production logs and add your suggestions for the next release here.
 - [ ] Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
 - [ ] Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
 
+## `v9.3.0` — Surah Introductions, Hifz Pause + 18 Qaris, Global `i18n` + Extra Translations & WBW Languages, Embeds & Public `/docs/api` (December 26, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.3.0`):**
+  - Bilingual Surah Introductions (`GET /api/surah-info`, `SurahIntroCard.tsx`): **Alislam.org** primary + **Quran.com** secondary, EN/UR toggles, disk-cached (`surah-info/chapter-{c}.json`).
+  - Hifz Inter-Verse Pause (`0s–10s` / `1× verse length` with countdown + Skip & `_d<delay>` share token) + **18 CDN Qaris** (incl. *Al-Husary Muallim* & *Al-Minshawi Kids Repeat*; 11 with word-timing segments cached locally).
+  - Global `i18n` (`EN`/`AR`/`UR`/`ID`/`TR`/`FR`/`BN`, RTL zero-FOUC bootstrap), **8 extra disk-cached translations** (*Clear Quran*, *Abdel Haleem*, *Indonesian*, *Turkish*, *Bangla*, *Norwegian*, *Swedish*, RTL *Hebrew*), and **7 WBW languages** (`ur`, `id`, `tr`, `bn`, `fa`, `hi`, `ta`).
+  - Embeddable iframe widgets (`/embed/verse/[c]/[v]`, `/embed/root/[slug]`), `Embed` tab in `ShareModal`, public CORS-enabled `/api/v1/verse` & `/api/v1/root`, and interactive `/docs/api`.
+  - Updated Credits (`/about`), User Guide (`/help`), `README.md`, `ROADMAP.md`, and `docs/COMPETITIVE_ANALYSIS_QURAN_COM.md`.
+
 ## `v9.2.1` — Credits & Docs Refresh, Persistent Local Cache, Multi-CDN Audio Fallback & Tajweed/ArabicNoor Fix (December 26, 2026)
 
 - **Shipped (`inQuran-Astro` `v9.2.1`, `inQuran-VPS` `deploy/deploy_app.sh`):**
