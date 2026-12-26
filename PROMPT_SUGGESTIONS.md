@@ -5,6 +5,13 @@ Review production logs and add your suggestions for the next release here.
 - [ ] Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
 - [ ] Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
 
+## `v9.3.5` — Position-Bound Word Audio & Browser Cache Bust (December 26, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.3.5`):**
+  - Returning browsers could still serve pre-`v9.3.3` `/api/word-gloss` responses from the 24-hour HTTP disk cache (`max-age=86400`), leaving `WordGlossHovercard`'s speaker button playing stale shifted audio (e.g., `6:112` `نَزَّلۡنَاۤ` → `006_111_004.mp3` instead of `006_111_003.mp3`).
+  - Passed `wordPos` from `VerseList.tsx` into `WordGlossHovercard.tsx` and resolved speaker audio directly via `buildWordAudioUrlForPosition()` in both Hovercards and `VerseExplore.tsx` Morphology rows (also fixing repeated words).
+  - Appended `&v=2` to `WordGlossHovercard`'s `/api/word-gloss` fetch to bust stale 24h browser caches immediately and reduced `/api/word-gloss` browser `Cache-Control` `max-age` to `300s` (keeping `s-maxage=604800` at the edge).
+
 ## `v9.3.4` — Word-Gloss Hovercard Stability & Hover Bridge (December 26, 2026)
 
 - **Shipped (`inQuran-Astro` `v9.3.4`):**
