@@ -5,6 +5,14 @@ Review production logs and add your suggestions for the next release here.
 - [ ] Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
 - [ ] Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
 
+## `v9.2.0` — Reader Modes, Tajweed, Canvas Verse Cards, Classical Tafsirs/Hadith/Khulafa, Voice Search, Virtual Keyboard & Search Insights (December 26, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.2.0`):**
+  - **Wave 1:** Reading / Mushaf Mode (`Arabic Mushaf` + `Flowing Translation`), Tajweed color-coded script (`GET /api/tajweed`, `5s` timeout, `24h` LRU cache, Hafs Bismillah mapping) + legend strip, 4-way `Light | Sepia | System | Dark` theme with zero-FOUC bootstrap, word transliteration, and click-to-hear single-word audio (`GET /api/word-gloss`, `word-audio.ts`).
+  - **Wave 2:** Client-side HTML5 Canvas Verse Image Card Generator (`9:16` / `1:1` / `16:9` PNGs + optional 5s WebM clip) inside `ShareModal`, mainstream Classical Tafsirs (*Ibn Kathir*, *Jalalayn*, *Ma'arif*, *Asad*) via `GET /api/classical-exegesis` (`4s` per-source timeouts, `24h` LRU cache, `sanitize-html`), Hadith tab (*Asbab al-Nuzul* + DB `SB` links + `Sunnah.com`), Khulafa citation links, and persisted tradition filter pills.
+  - **Wave 3:** EN/AR/UR Voice Search (`VoiceSearchButton.tsx`, `10s` timeout + Cancel), collapsible Arabic (+ Harakat) & Urdu Virtual Keyboard (`VirtualKeyboard.tsx`), Revelation Arc (`?revelation=makkah|madinah` + `revelationCounts`), and Root Lens (`POST /api/search-roots` -> `/root/[slug]?a=...`).
+  - **Deferred Items Preserved:** Local Reading Goals & Streak Calendar, 3 Named Bookmark Slots, `/duas`, `/revelation-order`, Surah Introductions, Hifz Inter-Verse Pause/Delay + 10+ CDN Qaris + MP3 Download + `/radio`, `/learning-plans`, `/calendar`, `Pin & Compare` tray, Optional Supabase Auth Cloud Sync, Google Play TWA + Offline Surah Packs, Global `i18n` + extra translations/WBW languages, Embeddable Widgets & Public `/docs/api` remain explicitly tracked in `ROADMAP.md` and `docs/COMPETITIVE_ANALYSIS_QURAN_COM.md`.
+
 ## Daily Ops & Health Audit (December 26, 2026 — Read-Only)
 
 - **Preflight & Scope:** `inQuran-Astro` (`main` @ `c82df4b`) has uncommitted local work (`.vscode/settings.json`, `ROADMAP.md`, `supabase/.temp/cli-latest`, and untracked `docs/COMPETITIVE_ANALYSIS_QURAN_COM.md`); left untouched and restricted this run to read-only diagnostics. `inQuran-VPS` (`main` @ `89feb4e`) was clean, and `## Pending Action Items` had `0` unchecked items.
