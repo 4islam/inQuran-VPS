@@ -5,6 +5,14 @@ Review production logs and add your suggestions for the next release here.
 - [ ] Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
 - [ ] Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
 
+## `v9.3.3` — Single-Word Audio `+1..+16` Shift Fix & Click/Tap Pronunciation (December 26, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.3.3`):**
+  - Identified and fixed an upstream Quran.com `v4` `words[].audio_url` counter bug affecting **2,705 verses / 27,962 words (36% of the Quran)** where standalone pause/waqf/`۞`/`۩` symbols incremented audio filenames (`5:84` `+1` after `ۖ`, `6:112` `+1` after `۞`, `2:283` `+16`), turning the last word of all 2,705 verses into HTTP `404` while actual MP3s on `audio.qurancdn.com` and `words.audios.quranwbw.com` are strictly 1-based by spoken position (`001..N`, with only `37:130` `إِلْ يَاسِينَ` sharing `003.mp3`).
+  - Added `buildWordAudioUrlForPosition()` (`src/lib/word-audio.ts`), normalized all read/write/cache paths in `src/pages/api/word-gloss.ts` and `scripts/sync_external_cache.mjs`, and stripped Quranic symbols during WBW text matching.
+  - Fixed `Pronounce Word on Click / Tap` (`VerseList.tsx`, `SettingsMenu.tsx`) to play synchronously inside the click/tap gesture (works on both desktop hover-then-click without dismissing the popover, and on mobile/cold verses without autoplay blocks, even when Hover Gloss is disabled).
+  - Added unit tests in `audio.test.ts`, `word-gloss.test.ts`, and `VerseList.test.tsx`.
+
 ## `v9.3.2` — Whole-Quran Audio Word-Sync Repair & Breath-Pause Highlight Hygiene (December 26, 2026)
 
 - **Shipped (`inQuran-Astro` `v9.3.2`):**
