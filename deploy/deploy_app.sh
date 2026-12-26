@@ -77,6 +77,13 @@ if [ -f "$LANES_SHARED" ]; then
     ln -s "$LANES_SHARED" data/lanes.sqlite
 fi
 
+# Persistent shared local cache for external Quran corpora (Tajweed, WBW, audio segments, Tafsirs, word audio)
+QURAN_CACHE_SHARED="$BASE_DIR/quran-cache"
+mkdir -p "$QURAN_CACHE_SHARED"
+mkdir -p data
+ln -sfn "$QURAN_CACHE_SHARED" data/quran-cache
+echo "Linked persistent quran-cache -> $QURAN_CACHE_SHARED"
+
 
 if [ -f .env ]; then
     echo "Loading .env variables into environment..."

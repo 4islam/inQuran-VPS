@@ -5,6 +5,14 @@ Review production logs and add your suggestions for the next release here.
 - [ ] Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
 - [ ] Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
 
+## `v9.2.1` — Credits & Docs Refresh, Persistent Local Cache, Multi-CDN Audio Fallback & Tajweed/ArabicNoor Fix (December 26, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.2.1`, `inQuran-VPS` `deploy/deploy_app.sh`):**
+  - Updated Credits & Acknowledgements (`/about`), User Guide (`/help`), and `README.md` with full attributions for *Alislam.org*, *Quran.com / Quran Foundation API & QuranCDN*, *EveryAyah*, *QuranicAudio*, *Al Quran Cloud / Islamic Network CDN*, *QuranWBW Audio*, *spa5k `tafsir_api`*, and *Sunnah.com*.
+  - Added persistent atomic disk cache (`src/lib/server/disk-cache.ts`, symlinked to `$BASE_DIR/quran-cache` on VPS across blue/green deploys), wired into `/api/tajweed`, `/api/audio-segments`, `/api/word-gloss`, `/api/classical-exegesis`, and new strictly validated `GET /api/word-audio` fallback proxy, plus resumable `scripts/sync_external_cache.mjs` (`npm run cache:sync`).
+  - Added multi-CDN fallback chains (`everyayah.com` → `mirrors.quranicaudio.com` → `cdn.islamic.network` for verse audio; `audio.qurancdn.com` → `words.audios.quranwbw.com` → `/api/word-audio` for single-word clips).
+  - Fixed `VerseList.tsx` so enabling Tajweed when only `ArabicNoor` (`?a=en.an`) is selected visibly renders color-coded Uthmani Tajweed text.
+
 ## `v9.2.0` — Reader Modes, Tajweed, Canvas Verse Cards, Classical Tafsirs/Hadith/Khulafa, Voice Search, Virtual Keyboard & Search Insights (December 26, 2026)
 
 - **Shipped (`inQuran-Astro` `v9.2.0`):**
