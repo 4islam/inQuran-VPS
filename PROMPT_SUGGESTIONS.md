@@ -5,6 +5,11 @@ Review production logs and add your suggestions for the next release here.
 - [ ] Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
 - [ ] Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
 
+## `v9.3.4` — Word-Gloss Hovercard Stability & Hover Bridge (December 26, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.3.4`):**
+  - Fixed the disappearing word-gloss hovercard when moving the mouse from an Arabic word to the Play button (`VerseList.tsx`, `WordGlossHovercard.tsx`): raised close grace period (`160ms` → `450ms`), added `240ms` switch intent delay when grazing neighbor words, tightened gap (`8px` → `6px`) with a transparent `10px` hover bridge (`[data-hover-bridge="true"]`), cancelled pending close/switch timers on `mouseEnter`/`pointerDown`/`focusCapture`, and guarded `onBlur` when interacting inside the card (incl. Safari `relatedTarget === null`).
+
 ## `v9.3.3` — Single-Word Audio `+1..+16` Shift Fix & Click/Tap Pronunciation (December 26, 2026)
 
 - **Shipped (`inQuran-Astro` `v9.3.3`):**
