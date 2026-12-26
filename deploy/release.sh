@@ -96,6 +96,8 @@ upload_scripts() {
     scp -q "$DEPLOY_DIR/deploy_app.sh" \
            "$DEPLOY_DIR/seed_db.sh" \
            "$DEPLOY_DIR/smoke_test.sh" \
+           "$DEPLOY_DIR/refresh_quran_cache.sh" \
+           "$DEPLOY_DIR/setup_cache_refresh_cron.sh" \
            "$SSH_USER@$HOST:~/deploy/"
     ssh "$SSH_USER@$HOST" "chmod +x ~/deploy/*.sh"
     ok "Scripts uploaded to $HOST."

@@ -363,6 +363,14 @@ cd "$RELEASES_DIR"
 ls -1t | tail -n +4 | xargs -d '\n' rm -rf -- 2>/dev/null || true
 
 # ---------------------------------------------------------------------------
+# Ensure low-frequency external cache refresh cron is installed (weekly, >30d stale check)
+# ---------------------------------------------------------------------------
+if [ -f "$SCRIPT_DIR/setup_cache_refresh_cron.sh" ]; then
+    echo "Ensuring external cache refresh cron is installed..."
+    bash "$SCRIPT_DIR/setup_cache_refresh_cron.sh" || echo "⚠️  Cache refresh cron setup skipped."
+fi
+
+# ---------------------------------------------------------------------------
 # Run Cache Warmup
 # ---------------------------------------------------------------------------
 if [ -f "$SCRIPT_DIR/warmup.sh" ]; then

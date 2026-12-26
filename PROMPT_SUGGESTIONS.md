@@ -5,6 +5,15 @@ Review production logs and add your suggestions for the next release here.
 - [ ] Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
 - [ ] Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
 
+## `v9.3.1` — Surah Intro Polish, Shareable UI State, Flowing Translation Verse Badges, Source-Level Topic Fixes & Periodic Cache Refresh (December 26, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.3.1`, `inQuran-VPS` deploy scripts):**
+  - Removed `(Primary)` / `(Secondary)` labels from `SurahIntroCard` (defaulting cleanly to `Alislam.org`) and replaced all 5 literal `&nearr;` entities with Unicode `↗`.
+  - Added compact shareable reader UI state (`?rm=v|m|f`, `?tj=1`, `?intro=al|al-ur|qc|qc-ur`) with non-destructive recipient loading, clean defaults, Surah Intro Share button, and toggleable ShareModal support.
+  - Moved Flowing Translation verse number badges after each verse's text (matching Arabic Mushaf placement, RTL-safe logical spacing).
+  - Normalized `Prophets(<i>Anbiya’</i>,as)` (`/topic/prophets-anbiya-as`), `Abraham (<i>Ibrahim</i> (as))` (`/topic/abraham-ibrahim-as`), and `Prayers of the Holy Qur’an (<i>Dua</i>)` (`/topic/prayers-of-the-holy-quran-dua`) at the source (`data/hQ.json`, idempotent Supabase migration `20261226200000_fix_prophets_abraham_prayers_topics.sql`, `topic_slugs`, `/topics/changes` `v1.1.0`, prefix-aware `301` redirects, lowercase honorifics in `toTitleCase`).
+  - Added polite low-frequency cache refresh (`scripts/sync_external_cache.mjs --refresh-stale --max-age-days=30 --max-refresh=400`, `deploy/refresh_quran_cache.sh`, `deploy/setup_cache_refresh_cron.sh`) wired into `release.sh` & `deploy_app.sh`.
+
 ## `v9.3.0` — Surah Introductions, Hifz Pause + 18 Qaris, Global `i18n` + Extra Translations & WBW Languages, Embeds & Public `/docs/api` (December 26, 2026)
 
 - **Shipped (`inQuran-Astro` `v9.3.0`):**
