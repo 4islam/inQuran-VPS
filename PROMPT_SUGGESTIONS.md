@@ -4,6 +4,14 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## `v9.4.0` — Growth Hubs, Local-First Retention, Production PWA + Offline Packs, Dynamic OG Cards & RSS (December 27, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.4.0`, `inQuran-VPS` Nginx `.well-known` update):**
+  - **SEO Entry Hubs:** `/duas` (plus `/dua` `301`), `/revelation-order` (chronological 1–114), `/guides` + 5 evergreen study guides (*Ayatul Kursi*, *Patience/Sabr*, *Surah Ya-Sin*, *Surah Al-Kahf*, *Essential Quranic Duas*) with live verses, root links, and `FAQPage` JSON-LD.
+  - **Retention & Habit Loop:** `/reading-goal` daily tracker + monthly streak calendar + 3 named bookmark slots (`Save Place` in Chapter/Verse headers + homepage `EngagementDashboard` integration), plus fixed global `inquran:verse-viewed` tracking in `Layout.astro`.
+  - **Production PWA & TWA Prep:** Maskable icons (`192`/`512`), unified manifest + shortcuts, Workbox runtime caching, cancellable Offline Surah Packs (`OfflineSurahButton` + `/offline`), dismissible `PwaInstallBanner`, `/.well-known/assetlinks.json` + Nginx `location ^~ /.well-known/`, and `docs/MOBILE_APP_TWA_GUIDE.md`.
+  - **Social Previews, RSS & Marketing Kit:** Installed `satori` + bundled `Amiri` TTF rendering to vector SVGs + `sharp` rasterization (avoiding missing `fontconfig` on headless Ubuntu VPS) powering `/api/og/verse` & `/api/og?type=...`, `/rss.xml`, `Organization.sameAs` hook, localized footer links (7 languages), updated `sitemap-content.xml.ts`, and `docs/MARKETING_LAUNCH_PLAYBOOK.md`.
+
 ## `v9.3.8` — Weekly Strategic Feature Research, Roadmap Sync & Dependency Audit (December 27, 2026)
 
 - **Shipped (`inQuran-Astro` `v9.3.8` | `ed2561a`):**

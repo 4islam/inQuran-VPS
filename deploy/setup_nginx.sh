@@ -129,6 +129,13 @@ server {
     # Direct static file serving from client build
     root /home/$USER_NAME/inquran-app/dist/client;
 
+    # Allow Google Play TWA Digital Asset Links and ACME verification
+    location ^~ /.well-known/ {
+        try_files \$uri =404;
+        default_type application/json;
+        add_header Cache-Control "public, max-age=3600";
+    }
+
     # Static assets: served directly from disk with fallback to Node
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webmanifest|json|txt)$ {
         try_files \$uri @node;

@@ -307,6 +307,13 @@ server {
 
     root $APP_DIR/dist/client;
 
+    # Allow Google Play TWA Digital Asset Links and ACME verification
+    location ^~ /.well-known/ {
+        try_files \$uri =404;
+        default_type application/json;
+        add_header Cache-Control "public, max-age=3600";
+    }
+
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webmanifest|json|txt)$ {
         try_files \$uri @node;
         expires 1y; access_log off;
