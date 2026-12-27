@@ -2,6 +2,13 @@
 
 Executed prompts, bug reports, and feature requests from `PROMPT_SUGGESTIONS.md` (`## Pending Action Items`) are automatically moved here once implemented, verified, and deployed by the Antigravity workflow / daily 2:00 AM daemon.
 
+## 2026-12-27
+
+- [x] **(2026-12-27 | `v9.3.7` | `9d873b2`)** Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
+  - **Outcome:** Added `OPTIONS` (`204 No Content` with `Allow` + CORS headers) and `Access-Control-Allow-Origin: *` response headers on `/api/track-root-view`, `/api/exegesis`, and `/api/word-gloss` (which also had `162` `OPTIONS` router warnings in Prod logs), added unit tests (`track-root-view.test.ts`, `exegesis.test.ts`, `word-gloss.test.ts`), verified `astro check` (`0` errors) and Vitest + Node build, deployed to Staging (`20261227_080703`) and Production (`20261227_080805`) with `8/8` smoke tests passing on both, and verified `HTTP/2 204` preflight responses live on both hosts.
+- [x] **(2026-12-27 | `v9.3.7` | `9d873b2`)** Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
+  - **Outcome:** Added shared `fetchSingleVerse()` helper (`src/lib/verse-lookup.ts`) using `.maybeSingle()` with out-of-range coordinate short-circuiting (`1..114`, `1..300`), wired it into `src/pages/chapter/[chapter]/verse/[verse].astro` (also setting HTTP `404` when missing), `src/components/VerseOfTheDay.astro`, and `src/components/RamadhanReflection.tsx`, updated `src/pages/topic/[...slug].astro` to `.maybeSingle()`, added missing-verse unit tests (`verse-lookup.test.ts`, `exegesis.test.ts`), aligned `SurahIntroCard.test.tsx`, and verified clean `404` responses on Staging and Production with zero new `PGRST116` stderr errors.
+
 ## 2026-12-23
 
 - [x] **(2026-12-23 | `v9.0.16` | `639bc41`, `93923ad`)** Audit Production `inquran-astro` worker RSS memory (~1.1–1.3 GiB per worker despite the shared `inquran-inference` sidecar): verify whether `/api/books-search` or `/api/summarize` loads `@xenova/transformers` in-process or whether `LRU_CACHE`/SSR caching drives heap growth, and route/cap memory if confirmed.
