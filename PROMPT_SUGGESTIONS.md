@@ -5,6 +5,14 @@ Review production logs and add your suggestions for the next release here.
 - [ ] Add explicit `OPTIONS` (`204 No Content` with appropriate `Allow` / CORS headers) route handlers to `/api/track-root-view` and `/api/exegesis` (with unit tests) to eliminate daily `OPTIONS` `404` responses and Astro router warnings in Production logs.
 - [ ] Replace `.single()` with `.maybeSingle()` on verse lookup paths (single-verse SSR/API fetchers and `VerseOfTheDay`) so bot 404 probes for non-existent chapter/verse coordinates handle 0-row results cleanly without logging noisy `PGRST116` ("The result contains 0 rows") errors to PM2 stderr; add unit tests covering missing-verse lookups.
 
+## `v9.3.6` — Verified Khulafa & Classical Citation Links + Citation Issue Reporting (December 27, 2026)
+
+- **Shipped (`inQuran-Astro` `v9.3.6`, `inQuran-VPS` `deploy/refresh_quran_cache.sh`):**
+  - **Root Cause Found:** Old Khulafa citation links passed `?q=` to `new.alislam.org/library/search` (which reads `?key=`, returning empty search pages) and routed `Khutbat-e-Tahir` to `alislam.org/quran/app/<c>:<v>` (a competitor Quran app). In addition, `classical-exegesis.ts` linked Asad to HTTP 404 `alquran.cloud/ayah/.../en.asad` and Jalalayn to generic `quran.com/<c>:<v>`, and `surah-info.ts` attributed Alislam intros to `/quran/app/<c>`. All 26 Postgres `verse_tafsir_links` book slugs (`P1`/`H1`/`T1`/`A1`/`SB`, 8,919 rows) were verified HTTP 200 with zero `/quran/app/` links.
+  - **Fix:** Added cached verse-by-verse direct book/page/section citations across 11 Alislam Digital Library collections (`khulafa-citations/chapter-{c}.json`, index-page deprioritization, bounded single-flight fallback, `?key=` search fallback when unindexed), upgraded `jalalayn` → `altafsir.com` (`tTafsirNo=74`), `asad` → `tanzil.net/#trans/en.asad/...`, and Alislam Surah Intro → `https://www.alislam.org/library/` (including automatic upgrade on legacy disk-cache reads).
+  - **Citation Issue Reporting:** Added idempotent RLS-hardened migration `20261227000000_feedback_citation_support.sql` (`citation_issue`, `citation`), preserved external citation URLs in `feedback-validation.ts`, adapted `FeedbackModal.tsx` for citation reports, and added sibling **Report** buttons across all citation cards in `ExegesisContent.tsx` and `SurahIntroCard.tsx` (zero `<button>` nested inside `<a>`).
+  - **Credits & Tests:** Credited **Altafsir.com** and **Tanzil.net** in `/about` and added/updated 7 unit test files.
+
 ## `v9.3.5` — Position-Bound Word Audio & Browser Cache Bust (December 26, 2026)
 
 - **Shipped (`inQuran-Astro` `v9.3.5`):**

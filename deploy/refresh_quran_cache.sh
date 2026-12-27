@@ -13,7 +13,7 @@ LOCK_FILE="${CACHE_REFRESH_LOCK:-/tmp/inquran-cache-refresh.lock}"
 MAX_AGE_DAYS="${MAX_AGE_DAYS:-30}"
 MAX_REFRESH="${MAX_REFRESH:-400}"
 DELAY_MS="${DELAY_MS:-250}"
-ONLY="${ONLY:-surah-info,translations,tafsirs,tajweed,wbw,wbw-extra,audio-segments}"
+ONLY="${ONLY:-surah-info,translations,tafsirs,tajweed,wbw,wbw-extra,audio-segments,khulafa-citations}"
 
 mkdir -p "$(dirname "$LOG_FILE")" "$CACHE_DIR"
 
