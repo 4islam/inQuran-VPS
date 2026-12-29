@@ -356,7 +356,15 @@ server {
         proxy_next_upstream_tries 3;
     }
 
+    # Cloudflare-aware HTTPS Redirect (never let CDN cache scheme-only 301 over HTTPS keys)
+    error_page 498 = @https_redirect;
     if (\$http_x_forwarded_proto = "http") {
+        return 498;
+    }
+
+    location @https_redirect {
+        add_header Cache-Control "private, no-store, no-cache, must-revalidate, max-age=0" always;
+        add_header Vary "X-Forwarded-Proto" always;
         return 301 https://\$host\$request_uri;
     }
 }
