@@ -4,6 +4,30 @@ Review production logs and add your suggestions for the next release here.
 <!-- Add any custom prompts, bug reports, or tasks below as `- [ ] ...`. The daily 2:00 AM Antigravity daemon automatically reads, executes, verifies, deploys, and archives completed items to PROMPT_SUGGESTIONS_ARCHIVE.md. -->
 _No pending items._
 
+## Daily Ops Health Audit — Read-Only (December 31, 2026)
+
+- **Preflight State & Scope:**
+  - `inQuran-Astro` (`main` at `019166a`) had active uncommitted local edits across 8 files (`CHANGELOG.md`, `src/pages/about.astro`, `BookPageViewer.{tsx,test.tsx}`, `BookTextReader.{tsx,test.tsx}`, `ExegesisContent.{tsx,test.tsx}`). Per preflight hygiene rules, local edits were left untouched and this run was restricted to read-only log/health diagnostics (no code changes or deployments).
+  - `## Pending Action Items` had `_No pending items._` (nothing queued).
+- **Production (`142.132.160.191`, `inquran-web-1`, release `20261230_081052`) Health:**
+  - **Host & Containers:** Load `0.96 / 1.06 / 1.07` (8 vCPU), RAM `5.8Gi / 15Gi` used (`9.4Gi` available, `0B` swap), Disk `34%` (`96G` free), `11/11` Supabase containers `Up 6 months (healthy)`.
+  - **PM2 & Inference:** `inquran-astro` (3 cluster workers) online at `311.9–432.9 MB` RSS (`uptime 1.20–1.56h`, restarts `120–125`, `unstable_restarts: 0`) after graceful `--max-memory-restart 900M` recycles at `06:28:00`, `06:40:30`, and `06:49:30` UTC; `inquran-inference` online at `771.7 MB` RSS (`uptime 23.84h`, `/health`: `embedderLoaded: true`, `minilmLoaded: false`, `rerankerLoaded: true`, `cacheSize: 500`). Zero new entries in `inquran-astro-error-*.log` since `Dec 29 08:10`, zero `[SSR Search Timeout]` entries in `inquran-astro-out-*.log`, and `0` bytes in `inquran-inference-error-3.log`.
+  - **Nginx (`30/Dec/2026` `access.log.1` + `31/Dec/2026` `00:00–08:01` UTC `access.log`):**
+    - `access.log.1` (`244,308` reqs; `241,039` Dec 30 / `3,269` Dec 31): `232,071` `200`, `7,887` `301`, `1,954` `400`, `1,779` `404`, `407` `204`, `173` `302`, `33` `499`, `2` `401`, `2` `502` (`01:11:08` & `08:11:37` UTC during `v9.4.5`/`v9.4.6` deploy reloads).
+    - `31/Dec/2026` (`80,377` reqs): `77,297` `200`, `2,395` `301`, `382` `400`, `151` `404`, `97` `204`, `29` `302`, `24` `499`, `1` `502` (`06:28:01` UTC on `/word/لَبِثْتَ`, `ShapBot`) and `1` `504` (`06:41:00` UTC on `/word/لِسَبَاٍ`, `ShapBot`), coinciding with the `06:28:00`/`06:40:30` UTC PM2 `--max-memory-restart 900M` worker recycles (`error.log` `754` bytes, only those 2 entries). Both `/word/` URLs returned `200` in `0.098–0.114s` on direct local re-probe. `/favicon.ico` `404`s dropped from `62` (`access.log.1`) to `0` today, and `/stem/*` `404`s dropped to `39` (mostly `MJ12bot` literal `???` paths and non-dictionary particles like `إِنَّهُمْ`). Top UAs today: `ShapBot` (`11,542`), `Baiduspider-render` (`9,584`), `ExaSearchBot` (`7,959`), `Baiduspider` (`5,730`), `meta-webindexer` (`4,070`), `YandexBot` (`3,573`), `AhrefsBot` (`2,249`), `bingbot` (`1,971`).
+  - **Live `https://inquran.com` Benchmarks:** `/` (`0.278s`), `/chapters` (`0.377s`), `/morphology` (`0.246s`), `/search?q=islam` (`1.472s`), `/search?q=%D8%A8%D9%83%D9%87` (`1.103s`), `/about` (`0.230s`), `/favicon.ico` (`0.049s`), `POST /api/search` (`0.997s`) — all `200`.
+- **Staging (`159.69.12.202`, `iQ-web-staging`, release `20261230_080948`) Health:**
+  - **Host & Containers:** Load `0.58 / 0.51 / 0.53` (4 vCPU), RAM `4.6Gi / 7.6Gi` used (`2.9Gi` available, `0B` swap), Disk `52%` (`35G` free), `11/11` Supabase containers `Up 6 months (healthy)`.
+  - **PM2 & Inference:** `inquran-astro` (3 cluster workers) online at `319.2–401.7 MB` RSS (`uptime 18.52–19.08h`, restarts `99–102`, `unstable_restarts: 0`); `inquran-inference` online at `565–650.1 MB` RSS (`uptime 23.85h`, `/health`: `embedderLoaded: true`, `minilmLoaded: false`, `rerankerLoaded: true`, `cacheSize: 8`). Zero new Astro errors since `Dec 29 08:07`, zero `[SSR Search Timeout]` entries, and zero inference errors since `Dec 23`.
+  - **Nginx (`30/Dec/2026` `access.log.1` + `31/Dec/2026` `00:00–08:01` UTC `access.log`):**
+    - `access.log.1` (`168,340` reqs, dominated by `163,817` `ClaudeBot` requests): `167,036` `200`, `546` `404`, `517` `301`, `170` `400`, `40` `429`, `13` `403`, `13` `302`, `1` `499`, `1` `401`, `3` `502` (`12:56:46`, `13:28:16`, `13:30:46` UTC during PM2 `--max-memory-restart 900M` worker recycles under the `ClaudeBot` crawl).
+    - `31/Dec/2026` (`4,420` reqs): `4,185` `200`, `102` `301`, `71` `404` (scanner probes like `/.git/config`, `/config.json`, `/mcp`), `55` `400`, `7` `403`, **`0` `5xx`**, `error.log` `0` bytes.
+  - **Live `https://uat.inquran.com` Benchmarks:** `/` (`0.478s`), `/chapters` (`0.256s`), `/morphology` (`0.447s`), `/search?q=islam` (`1.871s`), `/search?q=%D8%A8%D9%83%D9%87` (`1.194s`), `/about` (`0.263s`), `/favicon.ico` (`0.051s`), `POST /api/search` (`1.152s`) — all `200`.
+- **Recommendations (Manual Approval):**
+  1. Complete/commit/discard the 8 uncommitted files in `inQuran-Astro` (`BookPageViewer`, `BookTextReader`, `ExegesisContent`, `CHANGELOG.md`, `about.astro`) so the next scheduled run can resume clean builds and deployments.
+  2. Investigate why `inquran-astro` workers climb to `--max-memory-restart 900M` under heavy bot crawls (Prod `06:28–06:49` UTC; Staging `12:56–13:30` UTC during `163k` `ClaudeBot` requests), and consider increasing `kill_timeout` / graceful HTTP connection draining (or tuning `max_memory_restart` / caching bounds) so PM2 worker memory recycles do not drop active requests with `502`/`504`.
+  3. Consider gating or rate-limiting `ClaudeBot` (`163,817` reqs on Staging Dec 30) and `ShapBot` (`11,542` reqs in 8h on Prod Dec 31) via `robots.txt` / Cloudflare WAF.
+
 ## `v9.4.6` & Daily Ops Health Audit (December 30, 2026)
 
 - **Log-Driven Fix Shipped (`inQuran-Astro` `v9.4.6` | `019166a`):**
